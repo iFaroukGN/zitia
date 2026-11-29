@@ -1,0 +1,26 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcarchive
+*.ipa
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+
+# Local supporting files outside the Xcode project
+/CLUE_GAME_EXEC_PLAN.md
+/RADIO_DIARY_EXEC_PLAN.md
+/PRIVACY_POLICY.md
+/README.md
+/Icon studies/
+/catalog/
+/radio-tuning-demo.wav
+/zitia-midnight-navy.svg
+/zitia-peach.svg
+/ZiTiA-source.zip
+/ZiTiA-build/

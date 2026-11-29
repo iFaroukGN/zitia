@@ -50,7 +50,7 @@ Validate on an iPhone:
 The metadata policy checks can be run on a Mac:
 
 ```sh
-xcrun swiftc -module-cache-path /private/tmp/zitia-policy-module-cache -parse-as-library ZiTiA-build/ZiTiA/CollectionStore.swift ZiTiA-build/ZiTiA/CollectionSpotlight.swift ZiTiA-build/ZiTiA/DiscoveryPreview.swift ZiTiA-build/Tests/DiscoveryPreviewChecks.swift -o /private/tmp/zitia-discovery-preview-checks
+xcrun swiftc -module-cache-path /private/tmp/zitia-policy-module-cache -parse-as-library ZiTiA/CollectionStore.swift ZiTiA/CollectionSpotlight.swift ZiTiA/DiscoveryPreview.swift Tests/DiscoveryPreviewChecks.swift -o /private/tmp/zitia-discovery-preview-checks
 /private/tmp/zitia-discovery-preview-checks
 ```
 
@@ -122,8 +122,8 @@ After building, run these checks from the repository root (substitute the build
 directory if different):
 
 ```sh
-python3 ZiTiA-build/scripts/verify-localizations.py --derived-data /private/tmp/zitia-control-build --app /private/tmp/zitia-control-build/Build/Products/Debug-iphonesimulator/ZiTiA.app
-xcrun swift -module-cache-path /private/tmp/zitia-policy-module-cache ZiTiA-build/Tests/LocalizationChecks.swift /private/tmp/zitia-control-build/Build/Products/Debug-iphonesimulator/ZiTiA.app
+python3 scripts/verify-localizations.py --derived-data /private/tmp/zitia-control-build --app /private/tmp/zitia-control-build/Build/Products/Debug-iphonesimulator/ZiTiA.app
+xcrun swift -module-cache-path /private/tmp/zitia-policy-module-cache Tests/LocalizationChecks.swift /private/tmp/zitia-control-build/Build/Products/Debug-iphonesimulator/ZiTiA.app
 ```
 
 They validate six-language coverage, placeholders, inactive-feature static
