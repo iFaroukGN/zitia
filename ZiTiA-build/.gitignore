@@ -1,23 +1,13 @@
-# macOS
 .DS_Store
-
-# Xcode local state and build output
 xcuserdata/
 *.xcuserstate
 DerivedData/
 build/
 *.xcarchive
 *.ipa
-
-# Python caches
 __pycache__/
 *.py[cod]
 .pytest_cache/
-
-# Local credentials
 .env
 .env.*
 !.env.example
-
-# Duplicate source export
-/ZiTiA-source.zip
