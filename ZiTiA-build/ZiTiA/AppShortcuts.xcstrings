@@ -1,0 +1,225 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Collect this song in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Collect this song in ${applicationName}",
+              "Collect a song in ${applicationName}",
+              "Save this song in ${applicationName}",
+              "Save a song in ${applicationName}",
+              "Add this song to ${applicationName}",
+              "Identify this song with ${applicationName}",
+              "Identify a song with ${applicationName}",
+              "Recognize this song with ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Collecte ce morceau dans ${applicationName}",
+              "Collecte un morceau dans ${applicationName}",
+              "Enregistre ce morceau dans ${applicationName}",
+              "Enregistre un morceau dans ${applicationName}",
+              "Ajoute ce morceau à ${applicationName}",
+              "Identifie ce morceau avec ${applicationName}",
+              "Identifie un morceau avec ${applicationName}",
+              "Reconnais ce morceau avec ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Recopila esta canción en ${applicationName}",
+              "Recopila una canción en ${applicationName}",
+              "Guarda esta canción en ${applicationName}",
+              "Guarda una canción en ${applicationName}",
+              "Añade esta canción a ${applicationName}",
+              "Identifica esta canción con ${applicationName}",
+              "Identifica una canción con ${applicationName}",
+              "Reconoce esta canción con ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Colete esta música no ${applicationName}",
+              "Colete uma música no ${applicationName}",
+              "Salve esta música no ${applicationName}",
+              "Salve uma música no ${applicationName}",
+              "Adicione esta música ao ${applicationName}",
+              "Identifique esta música com o ${applicationName}",
+              "Identifique uma música com o ${applicationName}",
+              "Reconheça esta música com o ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Sammle diesen Song in ${applicationName}",
+              "Sammle einen Song in ${applicationName}",
+              "Speichere diesen Song in ${applicationName}",
+              "Speichere einen Song in ${applicationName}",
+              "Füge diesen Song zu ${applicationName} hinzu",
+              "Identifiziere diesen Song mit ${applicationName}",
+              "Identifiziere einen Song mit ${applicationName}",
+              "Erkenne diesen Song mit ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Raccogli questo brano in ${applicationName}",
+              "Raccogli un brano in ${applicationName}",
+              "Salva questo brano in ${applicationName}",
+              "Salva un brano in ${applicationName}",
+              "Aggiungi questo brano a ${applicationName}",
+              "Identifica questo brano con ${applicationName}",
+              "Identifica un brano con ${applicationName}",
+              "Riconosci questo brano con ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play my last discovery in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Play my last discovery in ${applicationName}",
+              "Play my latest discovery in ${applicationName}",
+              "Play my last discovered song in ${applicationName}",
+              "Play my last song in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Joue ma dernière découverte dans ${applicationName}",
+              "Écoute ma dernière découverte dans ${applicationName}",
+              "Joue mon dernier morceau découvert dans ${applicationName}",
+              "Joue mon dernier morceau dans ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reproduce mi último descubrimiento en ${applicationName}",
+              "Reproduce mi descubrimiento más reciente en ${applicationName}",
+              "Reproduce mi última canción descubierta en ${applicationName}",
+              "Reproduce mi última canción en ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Toque minha última descoberta no ${applicationName}",
+              "Reproduza minha descoberta mais recente no ${applicationName}",
+              "Toque minha última música descoberta no ${applicationName}",
+              "Toque minha última música no ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Spiele meine letzte Entdeckung in ${applicationName}",
+              "Spiele meine neueste Entdeckung in ${applicationName}",
+              "Spiele meinen zuletzt entdeckten Song in ${applicationName}",
+              "Spiele meinen letzten Song in ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riproduci la mia ultima scoperta in ${applicationName}",
+              "Riproduci la mia scoperta più recente in ${applicationName}",
+              "Riproduci l’ultimo brano che ho scoperto in ${applicationName}",
+              "Riproduci il mio ultimo brano in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Stop the preview in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Stop the preview in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Arrête l’extrait dans ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Detén el fragmento en ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pare a prévia no ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Stoppe die Hörprobe in ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Interrompi l’anteprima in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.1"
+}

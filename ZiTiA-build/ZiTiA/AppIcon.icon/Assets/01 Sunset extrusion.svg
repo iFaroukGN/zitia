@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 887 887">
+  <defs>
+    <linearGradient id="sunset" gradientUnits="userSpaceOnUse" x1="0" y1="308" x2="0" y2="570">
+      <stop offset="0" stop-color="#7925FF"/>
+      <stop offset=".16" stop-color="#A011F8"/>
+      <stop offset=".43" stop-color="#A000F0"/>
+      <stop offset=".89" stop-color="#9300FB"/>
+      <stop offset=".925" stop-color="#F800CA"/>
+      <stop offset=".96" stop-color="#FF497B"/>
+      <stop offset=".985" stop-color="#FF9644"/>
+      <stop offset="1" stop-color="#FFD139"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#sunset)" fill-rule="evenodd" stroke="#421039" stroke-width="2.1" stroke-linejoin="round">
+    <path d="M130.5311 471 L82 542 L103 569 L310 569 L310 492 L289 465 L273.5865 466.6044 L310 445 L310 401 L289 374 L117.6555 374 L90.9139 435 L111.9139 462 L146.4368 458.4791 Z"/>
+    <path d="M301.7188 349 L322.7188 376 L378 376 L378 335 L357 308 L301.7188 308 Z"/>
+    <path d="M299 543 L320 570 L378 570 L378 401 L357 374 L299 374 Z"/>
+    <path d="M397.9868 374 L381 374 L381 431 L400.6689 456.2886 L400.6689 516 L421.6689 543 L445.8079 570 L537 570 L537 493 L516 466 L481.5695 466 L481.5695 452 L533.4238 452 L533.4238 401 L512.4238 374 L481.5695 374 L481.5695 367 L460.5695 340 L406.0331 340 Z"/>
+    <path d="M539 349 L560 376 L617.0938 376 L617.0938 335 L596.0938 308 L539 308 Z"/>
+    <path d="M539 543 L560 570 L618 570 L618 401 L597 374 L539 374 Z"/>
+    <path d="M609 425 L621.7291 441.3659 L609 453 L609 516 L630 543 L655.861 570 L816 570 L816 433 L795 406 L761.1818 374 L642.8182 374 L609 407 Z"/>
+  </g>
+</svg>

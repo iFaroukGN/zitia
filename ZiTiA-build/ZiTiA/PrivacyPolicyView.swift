@@ -1,0 +1,34 @@
+import SwiftUI
+
+struct PrivacyPolicyView: View {
+    var body: some View {
+        List {
+            Section {
+                Link("ZiTiA privacy policy", destination: URL(string: "https://wonkrew.fr/privacy-policy-zitia")!)
+            }
+            Section("Your collection and diary") {
+                Text("ZiTiA stores your collected songs, hunt progress, diary entries, and preferences on your device. This version has no developer-operated server, advertising, or analytics. Your device backup settings may include this app’s data.")
+                Text("Spotlight can find your collected songs on this device by title, artist, or radio station. Diary entries stay in ZiTiA.")
+            }
+            Section("Song recognition") {
+                Text("When you start listening, ZiTiA requests microphone permission and uses Apple’s ShazamKit service to recognize nearby music. ShazamKit creates an audio signature for matching. ZiTiA does not save microphone recordings.")
+                Text("With microphone permission already granted, Siri can collect a song without opening ZiTiA. A Live Activity shows when ZiTiA is listening and lets you stop. Listening ends after a match, an error, or 30 seconds. You can disable Live Activities in Settings.")
+            }
+            Section("Apple Music and artwork") {
+                Text("With your permission, ZiTiA uses Apple Music to search for song information, artwork, and previews. These requests and media downloads connect to Apple and its content delivery services. Remote artwork can also be loaded from the artwork URL supplied by the music service.")
+                Link("Apple privacy policy", destination: URL(string: "https://www.apple.com/legal/privacy/")!)
+            }
+            Section("Reminders") {
+                Text("Weekly hunt reminders are scheduled locally on your device with your permission. You can manage microphone, media, and notification permissions in Settings.")
+            }
+            Section("Sharing and external links") {
+                Text("When you share a mixtape cover, the image includes your selected songs, their artwork where available, and any diary line you choose to include. The image is sent to the app or person you choose through the share sheet. Apple Music and Spotify links open those services, which apply their own privacy policies.")
+            }
+            Section("Managing your data") {
+                Text("You can edit or clear a diary entry in the app. Deleting ZiTiA removes its local app data. Restoring a device backup may restore that data.")
+            }
+        }
+        .navigationTitle("Privacy")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

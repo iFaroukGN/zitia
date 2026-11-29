@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "game": {
+    "id": "gta-vi",
+    "name": "Grand Theft Auto VI"
+  },
+  "catalogScope": "curated_subset",
+  "stations": [
+    {
+      "id": "circoloco-records-radio",
+      "name": "CircoLoco Records Radio",
+      "featuredStationURL": "https://www.rockstargames.com/VI/music/circoloco"
+    },
+    {
+      "id": "cocoteo-fm",
+      "name": "Cocoteo FM",
+      "featuredStationURL": "https://www.rockstargames.com/VI/music/cocoteo-fm"
+    },
+    {
+      "id": "back-country-radio",
+      "name": "Back Country Radio",
+      "featuredStationURL": "https://www.rockstargames.com/VI/music/back-country-radio"
+    },
+    {
+      "id": "afrobank-fm",
+      "name": "Afrobank FM",
+      "featuredStationURL": "https://www.rockstargames.com/VI/music/afrobank"
+    },
+    {
+      "id": "the-chamber-106-6",
+      "name": "The Chamber 106.6",
+      "featuredStationURL": "https://www.rockstargames.com/VI/music/the-chamber"
+    },
+    {
+      "id": "flash-fm",
+      "name": "Flash FM",
+      "featuredStationURL": "https://www.rockstargames.com/VI/music/flash-fm"
+    },
+    {
+      "id": "dirty-south-classics",
+      "name": "Dirty South Classics",
+      "featuredStationURL": "https://www.rockstargames.com/VI/music/dirty-south-classics"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "flash-fm-fame-is-a-gun",
+      "title": "Fame is a Gun",
+      "artist": "Addison Rae",
+      "stationIds": [
+        "flash-fm"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "flash-fm",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "flash-fm-lunch",
+      "title": "LUNCH",
+      "artist": "Billie Eilish",
+      "stationIds": [
+        "flash-fm"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "flash-fm",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "flash-fm-shine",
+      "title": "Shine",
+      "artist": "Booty Luv",
+      "stationIds": [
+        "flash-fm"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "flash-fm",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "flash-fm-prove-it-to-you",
+      "title": "Prove It To You",
+      "artist": "Brittany Howard",
+      "stationIds": [
+        "flash-fm"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "flash-fm",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "flash-fm-run-away-with-me",
+      "title": "Run Away With Me",
+      "artist": "Carly Rae Jepsen",
+      "stationIds": [
+        "flash-fm"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "flash-fm",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "the-chamber-106-6-i-am-the-law",
+      "title": "I Am the Law",
+      "artist": "Anthrax",
+      "stationIds": [
+        "the-chamber-106-6"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "the-chamber-106-6",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "the-chamber-106-6-we-rock",
+      "title": "We Rock",
+      "artist": "Dio",
+      "stationIds": [
+        "the-chamber-106-6"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "the-chamber-106-6",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "the-chamber-106-6-bonded-by-blood",
+      "title": "Bonded by Blood",
+      "artist": "Exodus",
+      "stationIds": [
+        "the-chamber-106-6"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "the-chamber-106-6",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "the-chamber-106-6-hammerhead",
+      "title": "Hammerhead",
+      "artist": "Flotsam & Jetsam",
+      "stationIds": [
+        "the-chamber-106-6"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "the-chamber-106-6",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    },
+    {
+      "id": "the-chamber-106-6-the-trooper",
+      "title": "The Trooper",
+      "artist": "Iron Maiden",
+      "stationIds": [
+        "the-chamber-106-6"
+      ],
+      "isrcs": [],
+      "reviewedAliases": [],
+      "source": {
+        "url": "https://www.rockstargames.com/VI/credits",
+        "section": "the-chamber-106-6",
+        "checkedOn": "2026-11-23",
+        "verification": "official_credits"
+      },
+      "recognitionTested": false
+    }
+  ]
+}

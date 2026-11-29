@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "flash-fm-logo.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

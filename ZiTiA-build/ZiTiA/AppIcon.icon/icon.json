@@ -1,0 +1,67 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.968627,0.847059,0.772549,1.000000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.062745,0.094118,0.168627,1.000000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Zitia",
+      "layers": [
+        {
+          "name": "02 Ivory lettering",
+          "image-name": "02 Ivory lettering.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-srgb:2,2,2,1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "01 Sunset extrusion",
+          "image-name": "01 Sunset extrusion.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:0.24,0.24,0.24,1"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "specular": "automatic",
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      },
+      "lighting": "combined",
+      "blur-material": 0,
+      "refractivity": {
+        "enabled": false,
+        "strength": 0,
+        "depth": 0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
