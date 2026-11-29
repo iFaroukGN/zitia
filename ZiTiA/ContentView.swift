@@ -679,8 +679,9 @@ struct ContentView: View {
         .sheet(item: $diarySong) { song in
             let keys = diaryKeys(for: song.id)
             MemoryComposer(title: song.title, artist: song.artist,
-                           initialText: diary.memory(for: keys)?.text ?? "") { sentence in
-                try diary.save(sentence, songID: song.id, aliases: keys)
+                           initialText: diary.memory(for: keys)?.text ?? "",
+                           initialScreenshot: diary.screenshotData(for: diary.memory(for: keys))) { sentence, screenshot in
+                try diary.save(sentence, songID: song.id, aliases: keys, screenshotData: screenshot)
             }
         }
         .sheet(isPresented: $showsSiriOnboarding, onDismiss: { siriOnboardingSeen = true }) {
@@ -1140,6 +1141,26 @@ struct ContentView: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .accessibilityElement(children: .combine)
+                NavigationLink {
+                    ScrapbookScreen(diary: diary, songs: scrapbookSongs) { song in
+                        diarySong = DiarySong(id: song.id, title: song.title, artist: song.artist)
+                    }
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "book.closed").font(.title2).foregroundStyle(.tint)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Scrapbook").font(.headline)
+                            Text("Your songs, screenshots, and memories.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                    }
+                    .padding(18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
+                }
+                .buttonStyle(.plain)
                 if count > 0, selectedTab == .collection, collectionPath.isEmpty, query.isEmpty,
                    !spotlightTipSeen || showingSpotlightTip {
                     VStack(alignment: .leading, spacing: 8) {
@@ -1305,10 +1326,26 @@ struct ContentView: View {
                           track: track, foundSongID: nil)
     }
     private func diaryKeys(for id: String) -> Set<String> {
+        let trackID = id.hasPrefix("track:") ? String(id.dropFirst(6)) :
+            store.foundSongs.first(where: { $0.id == id })?.catalogueTrackID
         let aliases = store.foundSongs.filter { song in
-            song.catalogueTrackID.map { "track:" + $0 } == id
+            song.id == id || (trackID != nil && song.catalogueTrackID == trackID)
         }.map(\.id)
-        return Set(aliases).union([id])
+        return Set(aliases).union([id]).union(trackID.map { ["track:" + $0] } ?? [])
+    }
+
+    private var scrapbookSongs: [ScrapbookSong] {
+        var seen = Set<String>()
+        return diary.entries.sorted { $0.createdAt > $1.createdAt }.compactMap { memory in
+            let keys = diaryKeys(for: memory.songID)
+            let track = store.catalogue?.tracks.first { keys.contains("track:" + $0.id) }
+            let discovery = store.foundSongs.first { keys.contains($0.id) }
+            let id = track.map { "track:" + $0.id } ?? memory.songID
+            guard seen.insert(id).inserted else { return nil }
+            return ScrapbookSong(id: id, keys: keys, title: track?.title ?? discovery?.title ?? String(localized: "Song unavailable"),
+                artist: track?.artist ?? discovery?.artist ?? "",
+                station: radioStations(for: track).first?.name)
+        }
     }
 
     private func memoryButton(id: String, title: String, artist: String) -> some View {
@@ -1332,6 +1369,11 @@ struct ContentView: View {
                 Text("I heard this when…")
                     .font(.title3.weight(.semibold))
                 if let memory {
+                    if let data = diary.screenshotData(for: memory), let image = UIImage(data: data) {
+                        Image(uiImage: image).resizable().scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            .accessibilityLabel("Attached screenshot")
+                    }
                     Text(memory.text)
                         .font(.body)
                         .lineSpacing(5)
@@ -1359,6 +1401,18 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 28) {
                     if let id = track.map({ "track:" + $0.id }) ?? foundSongID {
                         diarySection(id: id, title: title, artist: artist)
+                        if diary.memory(for: diaryKeys(for: id)) != nil {
+                            NavigationLink {
+                                ScrapbookMemoryScreen(diary: diary,
+                                    song: ScrapbookSong(id: id, keys: diaryKeys(for: id), title: title,
+                                        artist: artist, station: radioStations(for: track).first?.name)) {
+                                    diarySong = DiarySong(id: id, title: title, artist: artist)
+                                }
+                            } label: {
+                                Label("View memory card", systemImage: "photo.on.rectangle")
+                            }
+                            .buttonStyle(.bordered)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 14) {
                         Text("Listen on").font(.title3.bold())

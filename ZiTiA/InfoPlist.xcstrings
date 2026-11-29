@@ -1,88 +1,112 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "NSAppleMusicUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA uses Apple Music to find previews of songs in your collection."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA utilise Apple Music pour trouver des extraits des morceaux de votre collection."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA utiliza Apple Music para encontrar fragmentos de las canciones de tu colección."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O ZiTiA usa o Apple Music para encontrar prévias das músicas da sua coleção."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA nutzt Apple Music, um Hörproben der Songs in deiner Sammlung zu finden."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA usa Apple Music per trovare anteprime dei brani della tua raccolta."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "ZiTiA"
           }
         }
       }
     },
-    "NSMicrophoneUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA listens to nearby music to identify the song."
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "ZiTiA"
+          }
+        }
+      }
+    },
+    "NSAppleMusicUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA nutzt Apple Music, um Hörproben der Songs in deiner Sammlung zu finden."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA écoute la musique à proximité pour identifier le morceau."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA uses Apple Music to find previews of songs in your collection."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA escucha la música cercana para identificar la canción."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA utiliza Apple Music para encontrar fragmentos de las canciones de tu colección."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O ZiTiA escuta a música ao redor para identificar a música."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA utilise Apple Music pour trouver des extraits des morceaux de votre collection."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA hört Musik in der Nähe, um den Song zu erkennen."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA usa Apple Music per trovare anteprime dei brani della tua raccolta."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA ascolta la musica nelle vicinanze per identificare il brano."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ZiTiA usa o Apple Music para encontrar prévias das músicas da sua coleção."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA hört Musik in der Nähe, um den Song zu erkennen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA listens to nearby music to identify the song."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA escucha la música cercana para identificar la canción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA écoute la musique à proximité pour identifier le morceau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA ascolta la musica nelle vicinanze per identificare il brano."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ZiTiA escuta a música ao redor para identificar a música."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

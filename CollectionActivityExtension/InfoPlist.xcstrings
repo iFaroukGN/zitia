@@ -1,47 +1,59 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "CFBundleDisplayName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA Listening"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA · Zuhören"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA · Écoute"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA Listening"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA · Escucha"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA · Escucha"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA · Escuta"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA · Écoute"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA · Zuhören"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA · Ascolto"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZiTiA · Ascolto"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZiTiA · Escuta"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "CollectionActivityExtension"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

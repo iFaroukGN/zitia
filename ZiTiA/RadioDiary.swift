@@ -1,12 +1,12 @@
 import Foundation
 import Combine
-import SwiftUI
 
 struct RadioMemory: Codable, Identifiable {
     let id: UUID
     let songID: String
     let text: String
     let createdAt: Date
+    var screenshotFilename: String? = nil
 }
 
 @MainActor
@@ -36,100 +36,53 @@ final class RadioDiary: ObservableObject {
         guard let first = matches.first else { return nil }
         return RadioMemory(id: first.id, songID: first.songID,
                            text: matches.map(\.text).joined(separator: "\n\n"),
-                           createdAt: first.createdAt)
+                           createdAt: first.createdAt,
+                           screenshotFilename: matches.compactMap(\.screenshotFilename).first)
     }
 
-    func save(_ text: String, songID: String, aliases: Set<String> = []) throws {
+    func screenshotURL(for memory: RadioMemory) -> URL? {
+        guard let name = memory.screenshotFilename,
+              name == URL(fileURLWithPath: name).lastPathComponent else { return nil }
+        return file.deletingLastPathComponent().appending(path: "radio-screenshots").appending(path: name)
+    }
+
+    func screenshotData(for memory: RadioMemory?) -> Data? {
+        guard let memory, let url = screenshotURL(for: memory) else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
+    func save(_ text: String, songID: String, aliases: Set<String> = [], screenshotData: Data? = nil) throws {
         let sentence = text.trimmingCharacters(in: .whitespacesAndNewlines)
         var updated = try readEntries()
         let keys = aliases.union([songID])
         let previous = combinedMemory(in: updated, songIDs: keys)
+        let removed = updated.filter { keys.contains($0.songID) }
         updated.removeAll { keys.contains($0.songID) }
-        if !sentence.isEmpty {
-            updated.insert(RadioMemory(id: previous?.id ?? UUID(), songID: songID,
-                                       text: sentence, createdAt: previous?.createdAt ?? Date()), at: 0)
+        let directory = file.deletingLastPathComponent().appending(path: "radio-screenshots")
+        var newScreenshot: URL?
+        do {
+            if let screenshotData {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                let url = directory.appending(path: UUID().uuidString + ".jpg")
+                try screenshotData.write(to: url, options: .atomic)
+                newScreenshot = url
+            }
+            if !sentence.isEmpty || newScreenshot != nil {
+                updated.insert(RadioMemory(id: previous?.id ?? UUID(), songID: songID,
+                    text: sentence, createdAt: previous?.createdAt ?? Date(),
+                    screenshotFilename: newScreenshot?.lastPathComponent), at: 0)
+            }
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(updated).write(to: file, options: .atomic)
+        } catch {
+            if let newScreenshot { try? FileManager.default.removeItem(at: newScreenshot) }
+            throw error
         }
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(updated).write(to: file, options: .atomic)
         entries = updated
-    }
-}
-
-struct MemoryComposer: View {
-    let title: String
-    let artist: String
-    let save: (String) throws -> Void
-    private let initialText: String
-    @Environment(\.dismiss) private var dismiss
-    @FocusState private var focused: Bool
-    @State private var text = ""
-    @State private var saveFailed = false
-    @State private var saved = false
-
-    init(title: String, artist: String, initialText: String, save: @escaping (String) throws -> Void) {
-        self.title = title
-        self.artist = artist
-        self.save = save
-        self.initialText = initialText
-        _text = State(initialValue: initialText)
-    }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(title).font(.headline)
-                        Text(artist).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("I heard this when…")
-                            .font(.title2.weight(.semibold))
-                        TextField("What was happening?", text: $text, axis: .vertical)
-                            .font(.title3)
-                            .lineSpacing(5)
-                            .lineLimit(5...12)
-                            .accessibilityLabel("I heard this when…")
-                            .focused($focused)
-                    }
-                    .padding(22)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
-                    if !initialText.isEmpty {
-                        Text("Clear the field and save to remove this memory.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
-                .padding(24)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Radio diary")
-            .navigationBarTitleDisplayMode(.inline)
-            .onAppear { focused = true }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        guard !saved else { return }
-                        do {
-                            try save(text)
-                            saved = true
-                            dismiss()
-                        } catch {
-                            saveFailed = true
-                        }
-                    }
-                    .disabled(saved || text.trimmingCharacters(in: .whitespacesAndNewlines) == initialText.trimmingCharacters(in: .whitespacesAndNewlines))
-                }
-            }
-            .alert("Couldn’t save this memory", isPresented: $saveFailed) {
-                Button("OK") {}
-            } message: {
-                Text("Your sentence is still here. Try saving again.")
-            }
+        // Old attachments are removed only after the diary has been committed successfully.
+        let retained = Set(updated.compactMap(\.screenshotFilename))
+        for memory in removed where !retained.contains(memory.screenshotFilename ?? "") {
+            if let url = screenshotURL(for: memory) { try? FileManager.default.removeItem(at: url) }
         }
     }
 }
