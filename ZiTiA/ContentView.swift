@@ -591,6 +591,7 @@ private struct CatalogueBackdrop: ViewModifier {
 }
 
 struct ContentView: View {
+    @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var store = CollectionStore.shared
@@ -1250,6 +1251,22 @@ struct ContentView: View {
                 .modifier(ListeningButtonStyle())
         }
     }
+    @ViewBuilder private func deezerLink(title: String, artist: String, directURL: URL?) -> some View {
+        if let url = DeezerLinks.track(directURL) {
+            Link("Open Deezer", destination: url)
+                .padding(.horizontal, 16).padding(.vertical, 11)
+                .modifier(ListeningButtonStyle())
+        } else if let urls = DeezerLinks.search(title: title, artist: artist) {
+            Button("Search Deezer") {
+                openURL(urls.app) { accepted in
+                    if !accepted { openURL(urls.web) }
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 11)
+            .modifier(ListeningButtonStyle())
+        }
+    }
+
     private func catalogueTrack(for song: FoundSong) -> Track? {
         guard let id = song.catalogueTrackID else { return nil }
         return store.catalogue?.tracks.first { $0.id == id }
@@ -1394,7 +1411,12 @@ struct ContentView: View {
 
     private func songDetail(title: String, artist: String, seed: String, artwork: URL?,
                             musicURL: URL?, track: Track?, foundSongID: String?) -> some View {
-        ScrollView {
+        let serviceLinks = Group {
+            listeningLink(title: title, artist: artist, directURL: musicURL)
+            spotifyLink(title: title, artist: artist, directURL: track?.spotifyURL)
+            deezerLink(title: title, artist: artist, directURL: track?.deezerURL)
+        }
+        return ScrollView {
             VStack(spacing: 0) {
                 songHero(title: title, artist: artist, seed: seed, artwork: artwork,
                          track: track, foundSongID: foundSongID)
@@ -1416,11 +1438,9 @@ struct ContentView: View {
                     }
                     VStack(alignment: .leading, spacing: 14) {
                         Text("Listen on").font(.title3.bold())
-                        HStack(spacing: 10) {
-                            Group {
-                                listeningLink(title: title, artist: artist, directURL: musicURL)
-                                spotifyLink(title: title, artist: artist, directURL: track?.spotifyURL)
-                            }
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 10) { serviceLinks }
+                            VStack(alignment: .leading, spacing: 10) { serviceLinks }
                         }
                         .font(.subheadline.weight(.semibold))
                         .buttonStyle(.plain)

@@ -28,6 +28,7 @@ struct Track: Decodable, Identifiable {
     let isrcs: [String]
     let appleMusicIDs: [String]?
     let spotifyURL: URL?
+    let deezerURL: URL?
     let artistCreditType: String?
     let reviewedAliases: [TrackAlias]?
 }
