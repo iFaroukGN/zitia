@@ -61,7 +61,8 @@ struct WeeklyMixtapeScreen: View {
                     WeeklyRadioPlayer(songs: week.songs).id(week.start)
                     #endif
                     cover
-                    ShareLink(item: cover, preview: SharePreview("Your week on the radio")) {
+                    ReviewShareButton(item: cover, title: "Your week on the radio",
+                                      filename: "zitia-weekly-mixtape.png", makePNG: cover.pngData) {
                         Label("Share mixtape cover", systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }

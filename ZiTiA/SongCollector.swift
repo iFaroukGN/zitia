@@ -12,6 +12,7 @@ final class SongCollector: ObservableObject {
     @Published private(set) var isListening = false
     @Published private(set) var message: String?
     @Published private(set) var savedSongID: String?
+    @Published private(set) var reviewEvent: UUID?
     private(set) var wasFirstCollection = false
     private(set) var allowsBackground = false
     private let store = CollectionStore.shared
@@ -22,6 +23,7 @@ final class SongCollector: ObservableObject {
     private var activityMonitor: Task<Void, Never>?
     private var timeout: Task<Void, Never>?
     private var cancellationMessage = String(localized: "Listening stopped.")
+    private var earnedReview = false
 
     private init() {}
 
@@ -33,6 +35,8 @@ final class SongCollector: ObservableObject {
         isListening = true
         allowsBackground = inBackground
         savedSongID = nil
+        reviewEvent = nil
+        earnedReview = false
         wasFirstCollection = false
         cancellationMessage = String(localized: "Listening stopped.")
         let id = UUID()
@@ -55,6 +59,9 @@ final class SongCollector: ObservableObject {
             allowsBackground = false
             operation = nil
             operationID = nil
+            if !Task.isCancelled, !inBackground, earnedReview {
+                reviewEvent = id
+            }
             return result
         }
         operation = task
@@ -126,12 +133,12 @@ final class SongCollector: ObservableObject {
             }
             let track = store.match(item)
             wasFirstCollection = store.foundSongs.isEmpty && store.collected.isEmpty
-            let alreadySaved = track.map { store.collected.contains($0.id) } ?? false
-            guard let id = store.save(item, track: track) else {
+            guard let saved = store.save(item, track: track) else {
                 return String(localized: "Song details unavailable. Try again.")
             }
             if let track { store.collected.insert(track.id) }
-            savedSongID = id
+            savedSongID = saved.id
+            earnedReview = saved.completedHunt || (saved.isNew && AppReview.hasCollectionMilestone(store.foundSongs))
             if let track, item.artworkURL == nil, MusicAuthorization.currentStatus == .authorized,
                let title = item.title, let artist = item.artist {
                 Task { await enrichArtwork(track: track, title: title, artist: artist) }
@@ -139,11 +146,11 @@ final class SongCollector: ObservableObject {
             if inBackground {
                 let title = item.title ?? track?.title ?? String(localized: "song")
                 let artist = item.artist ?? track?.artist ?? String(localized: "unknown artist")
-                return alreadySaved
+                return !saved.isNew
                     ? String(localized: "Already collected \(title) by \(artist).")
                     : String(localized: "Collected \(title) by \(artist).")
             }
-            return alreadySaved ? String(localized: "Already in Collection") : String(localized: "Saved to Collection")
+            return saved.isNew ? String(localized: "Saved to Collection") : String(localized: "Already in Collection")
         case .noMatch:
             return String(localized: "No song found. Try again with the music a little louder.")
         case .error(let error, _):

@@ -7,6 +7,7 @@ import ShazamKit
 import AVFAudio
 import AVFoundation
 import MusicKit
+import StoreKit
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
@@ -594,6 +595,7 @@ struct ContentView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
     @ObservedObject private var store = CollectionStore.shared
     @StateObject private var diary = RadioDiary()
     @StateObject private var huntReminder = WeeklyHuntReminder()
@@ -626,6 +628,12 @@ struct ContentView: View {
     @State private var selectedTab = Tab.collect
     @State private var collectNavigationID = UUID()
     @State private var clueDiscovery: ClueDiscovery?
+    @State private var pendingReview: UUID?
+
+    private var canRequestCollectionReview: Bool {
+        scenePhase == .active && selectedTab == .collect && !isListening &&
+            !showsSiriOnboarding && !showsReminderAlert && diarySong == nil && clueDiscovery == nil
+    }
 
     private var featuredSong: FoundSong? {
         guard !showsStation else { return nil }
@@ -664,7 +672,12 @@ struct ContentView: View {
                                         Label("Quick actions", systemImage: "waveform.circle")
                                     }
                                 }
-                                ToolbarItem(placement: .topBarTrailing) {
+                                ToolbarItemGroup(placement: .topBarTrailing) {
+                                    if let reviewURL = AppReview.writeReviewURL {
+                                        Link(destination: reviewURL) {
+                                            Label("Rate ZiTiA", systemImage: "star")
+                                        }
+                                    }
                                     NavigationLink { PrivacyPolicyView() } label: {
                                         Label("Privacy", systemImage: "hand.raised")
                                     }
@@ -722,6 +735,12 @@ struct ContentView: View {
             guard let id else { return }
             scannedSongID = id
             showsStation = false
+        }
+        .onChange(of: collector.reviewEvent) { _, event in
+            pendingReview = canRequestCollectionReview ? event : nil
+        }
+        .onChange(of: canRequestCollectionReview) { _, canRequest in
+            if !canRequest { pendingReview = nil }
         }
         .onChange(of: collector.isListening) { _, listening in
             guard !listening, scenePhase == .active, collector.savedSongID != nil,
@@ -938,6 +957,12 @@ struct ContentView: View {
             collector.clearMessage()
         }
         .toolbarColorScheme(.dark, for: .tabBar)
+        .task(id: pendingReview) {
+            guard let event = pendingReview, canRequestCollectionReview else { return }
+            await AppReview.requestWhenSettled(using: requestReview)
+            if !Task.isCancelled, pendingReview == event { pendingReview = nil }
+        }
+        .onDisappear { pendingReview = nil }
     }
     private let gridColumns = [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
 

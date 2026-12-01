@@ -107,16 +107,16 @@ struct StationHunt {
         StationHunt(date: date, stations: huntStations)
     }
 
-    private func recordHuntScan(_ track: Track, at date: Date) {
+    private func recordHuntScan(_ track: Track, at date: Date) -> Bool {
         guard let hunt = hunt(on: date), track.artistCreditType == nil,
-              track.stationIds.contains(hunt.station.id) else { return }
+              track.stationIds.contains(hunt.station.id) else { return false }
         var tracks = hunt.tracks(in: huntProgress)
-        guard tracks.count < StationHunt.goal, tracks.insert(track.id).inserted else { return }
+        guard tracks.count < StationHunt.goal, tracks.insert(track.id).inserted else { return false }
         let progress = HuntProgress(week: hunt.week, stationID: hunt.station.id, tracks: tracks)
-        if let data = try? JSONEncoder().encode(progress) {
-            UserDefaults.standard.set(data, forKey: "weeklyStationHunt")
-            huntProgress = progress
-        }
+        guard let data = try? JSONEncoder().encode(progress) else { return false }
+        UserDefaults.standard.set(data, forKey: "weeklyStationHunt")
+        huntProgress = progress
+        return tracks.count == StationHunt.goal
     }
 
     let catalogue: Catalogue?
@@ -148,7 +148,7 @@ struct StationHunt {
             }
         }
     }
-    func save(_ item: SHMatchedMediaItem, track: Track?) -> String? {
+    func save(_ item: SHMatchedMediaItem, track: Track?) -> (id: String, isNew: Bool, completedHunt: Bool)? {
         guard let title = item.title.flatMap({ $0.isEmpty ? nil : $0 }) ?? track?.title,
               let artist = item.artist.flatMap({ $0.isEmpty ? nil : $0 }) ?? track?.artist else { return nil }
         // Prefer a stable catalogue ID for catalogue tracks. For other songs,
@@ -158,15 +158,17 @@ struct StationHunt {
         let song = FoundSong(id: key, title: title, artist: artist,
                              appleMusicURL: item.appleMusicURL, artworkURL: item.artworkURL, catalogueTrackID: track?.id,
                              foundAt: Date())
-        if let index = foundSongs.firstIndex(where: { $0.id == key }) {
+        let existingIndex = foundSongs.firstIndex { ($0.catalogueTrackID.map { "track:" + $0 } ?? $0.id) == key }
+        let isNew = existingIndex == nil && !(track.map { collected.contains($0.id) } ?? false)
+        if let index = existingIndex {
             // Keep the original discovery date, while retaining a newer provider link.
             let old = foundSongs[index]
             foundSongs[index] = FoundSong(id: key, title: title, artist: artist,
                 appleMusicURL: item.appleMusicURL ?? old.appleMusicURL, artworkURL: item.artworkURL ?? old.artworkURL,
                 catalogueTrackID: track?.id ?? old.catalogueTrackID, foundAt: old.foundAt)
         } else { foundSongs.insert(song, at: 0) }
-        if let track { recordHuntScan(track, at: song.foundAt) }
-        return key
+        let completedHunt = track.map { recordHuntScan($0, at: song.foundAt) } ?? false
+        return (existingIndex.map { foundSongs[$0].id } ?? key, isNew, completedHunt)
     }
     func updateArtwork(_ url: URL, track: Track? = nil, foundSongID: String? = nil) {
         let index = foundSongs.firstIndex { song in

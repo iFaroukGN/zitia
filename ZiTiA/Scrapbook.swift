@@ -130,7 +130,8 @@ struct ScrapbookMemoryScreen: View {
                     }
                     Text("The shared card includes the memory and screenshot shown above.")
                         .font(.footnote).foregroundStyle(.secondary)
-                    ShareLink(item: card, preview: SharePreview("Your radio memory")) {
+                    ReviewShareButton(item: card, title: "Your radio memory",
+                                      filename: "zitia-radio-memory.png", makePNG: card.pngData) {
                         Label("Share memory card", systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
                     }

@@ -41,7 +41,8 @@ struct ClueGameView: View {
                             .foregroundStyle(Color(.systemBackground))
                             .buttonStyle(.borderedProminent)
                         #if CLUE_PICTURE_SHARING
-                        ShareLink(item: clueCard, preview: SharePreview("Clue card")) {
+                        ReviewShareButton(item: clueCard, title: "Clue card",
+                                          filename: "clue-card.png", makePNG: clueCard.pngData) {
                             Label("Share picture", systemImage: "square.and.arrow.up")
                         }
                         #endif
