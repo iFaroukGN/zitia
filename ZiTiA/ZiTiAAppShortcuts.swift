@@ -1,6 +1,8 @@
 import AppIntents
 
 struct ZiTiAAppShortcuts: AppShortcutsProvider {
+    static var shortcutTileColor: ShortcutTileColor { .grape }
+
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: CollectSongIntent(),

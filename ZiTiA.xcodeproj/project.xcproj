@@ -58,6 +58,7 @@
         },
       ],
       "build-settings": {
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphone*]": "ZiTiA/GameCenter.entitlements",
         "ASSETCATALOG_COMPILER_APPICON_NAME[sdk=iphone*]": "AppIcon",
         "ASSETCATALOG_COMPILER_APPICON_NAME[sdk=macosx*]": "AppIcon",
         "CODE_SIGN_STYLE": "Automatic",

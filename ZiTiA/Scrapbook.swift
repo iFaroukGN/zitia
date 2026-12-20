@@ -17,6 +17,9 @@ struct ScrapbookScreen: View {
     let edit: (ScrapbookSong) -> Void
     @Environment(\.dismiss) private var dismiss
 
+    @Namespace private var cards
+    @Environment(\.dynamicTypeSize) private var textSize
+
     private var visibleSongs: [ScrapbookSong] {
         songs.filter { diary.memory(for: $0.keys) != nil }
     }
@@ -40,6 +43,7 @@ struct ScrapbookScreen: View {
                         if let memory = diary.memory(for: song.keys) {
                             NavigationLink {
                                 ScrapbookMemoryScreen(diary: diary, song: song) { edit(song) }
+                                    .coverTransition(id: song.id, in: cards)
                             } label: {
                                 VStack(alignment: .leading, spacing: 14) {
                                     if let url = diary.screenshotURL(for: memory) {
@@ -48,25 +52,34 @@ struct ScrapbookScreen: View {
                                     VStack(alignment: .leading, spacing: 8) {
                                         if let station = song.station {
                                             Label(station, systemImage: "radio")
-                                                .font(.caption.weight(.semibold)).foregroundStyle(.tint)
+                                                .font(.caption.weight(.semibold)).foregroundStyle(RadioPrint.amber)
                                         }
                                         Text(song.title).font(.title3.bold())
-                                        Text(song.artist).font(.subheadline).foregroundStyle(.secondary)
+                                        Text(song.artist).font(.subheadline).foregroundStyle(.white.opacity(0.82))
                                         if !memory.text.isEmpty {
-                                            Text(memory.text).font(.body).lineSpacing(3).lineLimit(3)
+                                            Text(verbatim: memory.text).font(.body.italic()).lineSpacing(3)
+                                                .lineLimit(textSize.isAccessibilitySize ? nil : 3)
                                         }
-                                        Text(memory.createdAt, style: .date)
-                                            .font(.caption).foregroundStyle(.secondary)
+                                        HStack {
+                                            Text(memory.createdAt, style: .date)
+                                            Spacer()
+                                            Image(systemName: "chevron.right").accessibilityHidden(true)
+                                        }
+                                        .font(.caption).foregroundStyle(.white.opacity(0.75))
                                     }
                                     .padding([.horizontal, .bottom], 20)
                                     .padding(.top, memory.screenshotFilename == nil ? 20 : 0)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
+                                .multilineTextAlignment(.leading)
+                                .environment(\.colorScheme, .dark)
+                                .foregroundStyle(.white)
+                                .background(MemoryCard.backdrop)
                                 .clipShape(RoundedRectangle(cornerRadius: 24))
                                 .contentShape(RoundedRectangle(cornerRadius: 24))
+                                .matchedTransitionSource(id: song.id, in: cards)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(CoverPressStyle())
                         }
                     }
                 }
@@ -80,25 +93,42 @@ struct ScrapbookScreen: View {
     }
 }
 
-private struct ScrapbookScreenshot: View {
+struct ScrapbookScreenshot: View {
     let url: URL
-    @State private var data: Data?
+    var cropped = true
+    @State private var thumbnail: UIImage?
 
     var body: some View {
-        Rectangle().fill(.quaternary)
-        .frame(height: 190)
-        .overlay {
-            if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+        Group {
+            if !cropped, let thumbnail {
+                Image(uiImage: thumbnail).resizable().scaledToFit()
             } else {
-                Image(systemName: "photo").foregroundStyle(.secondary)
+                Rectangle().fill(.quaternary)
+                    .frame(height: 190)
+                    .overlay {
+                        if let thumbnail {
+                            Image(uiImage: thumbnail).resizable().scaledToFill()
+                        } else {
+                            Image(systemName: "photo").foregroundStyle(.secondary)
+                        }
+                    }
+                    .clipped()
             }
         }
-        .clipped()
         .accessibilityLabel("Attached screenshot")
         .task(id: url) {
-            let loaded = await Task.detached { try? Data(contentsOf: url) }.value
-            if !Task.isCancelled { data = loaded }
+            thumbnail = nil
+            let loaded = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+                guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+                      let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                        kCGImageSourceCreateThumbnailFromImageAlways: true,
+                        kCGImageSourceCreateThumbnailWithTransform: true,
+                        kCGImageSourceShouldCacheImmediately: true,
+                        kCGImageSourceThumbnailMaxPixelSize: 1200
+                      ] as CFDictionary) else { return nil }
+                return UIImage(cgImage: image)
+            }.value
+            if !Task.isCancelled { thumbnail = loaded }
         }
     }
 }
@@ -209,11 +239,15 @@ struct MemoryCard: View, Transferable {
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
-        .background(LinearGradient(colors: [
+        .background(Self.backdrop)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+    }
+
+    static var backdrop: LinearGradient {
+        LinearGradient(colors: [
             Color(red: 0.26, green: 0.06, blue: 0.20),
             Color(red: 0.08, green: 0.06, blue: 0.17)
-        ], startPoint: .topLeading, endPoint: .bottomTrailing))
-        .clipShape(RoundedRectangle(cornerRadius: 24))
+        ], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     nonisolated static var transferRepresentation: some TransferRepresentation {

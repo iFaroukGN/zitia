@@ -701,6 +701,7 @@
     },
     {
       "id": "afrobank-fm-gye-wani",
+      "deezerURL": "https://www.deezer.com/track/2621240852",
       "title": "Gye Wani",
       "artist": "Pat Thomas, Ebo Taylor",
       "stationIds": [
@@ -773,6 +774,7 @@
     },
     {
       "id": "afrobank-fm-bi-magni",
+      "deezerURL": "https://www.deezer.com/track/77811274",
       "title": "Bi Magni",
       "artist": "Souley Kanté",
       "stationIds": [
@@ -958,6 +960,7 @@
     },
     {
       "id": "back-country-radio-let-your-love-flow",
+      "deezerURL": "https://www.deezer.com/track/75765949",
       "title": "Let Your Love Flow",
       "artist": "The Bellamy Brothers",
       "stationIds": [
@@ -1093,6 +1096,7 @@
     },
     {
       "id": "back-country-radio-a-country-boy-can-survive",
+      "deezerURL": "https://www.deezer.com/track/75781597",
       "title": "A Country Boy Can Survive",
       "artist": "Hank Williams, Jr.",
       "stationIds": [
@@ -1111,6 +1115,7 @@
     },
     {
       "id": "back-country-radio-the-conversation",
+      "deezerURL": "https://www.deezer.com/track/15634391",
       "title": "The Conversation",
       "artist": "Hank Williams, Jr., Waylon Jennings",
       "stationIds": [
@@ -1136,6 +1141,7 @@
     },
     {
       "id": "back-country-radio-when-you-re-hot-you-re-hot",
+      "deezerURL": "https://www.deezer.com/track/1346003442",
       "title": "When You're Hot, You're Hot",
       "artist": "Jerry Reed",
       "stationIds": [
@@ -1207,6 +1213,7 @@
     },
     {
       "id": "back-country-radio-someone-to-give-my-love-to",
+      "deezerURL": "https://www.deezer.com/track/11030376",
       "title": "Someone to Give My Love To",
       "artist": "Johnny Paycheck",
       "stationIds": [
@@ -1859,6 +1866,7 @@
     },
     {
       "id": "circoloco-records-radio-addicted",
+      "deezerURL": "https://www.deezer.com/track/4423177391",
       "title": "Addicted",
       "artist": "Larry Latenight",
       "stationIds": [
@@ -2196,6 +2204,7 @@
     },
     {
       "id": "cocoteo-fm-dumbai",
+      "deezerURL": "https://www.deezer.com/track/2710627572",
       "title": "Dumbai",
       "artist": "CA7RIEL & Paco Amoroso",
       "stationIds": [
@@ -2364,6 +2373,7 @@
     },
     {
       "id": "cocoteo-fm-pepas",
+      "deezerURL": "https://www.deezer.com/track/1411181832",
       "title": "Pepas",
       "artist": "Farruko",
       "stationIds": [
@@ -2527,7 +2537,7 @@
     },
     {
       "id": "cocoteo-fm-la-pari",
-      "deezerURL": "https://www.deezer.com/track/3721068092",
+      "deezerURL": "https://www.deezer.com/track/4423153541",
       "title": "La Pari",
       "artist": "MJ Nebreda",
       "stationIds": [
@@ -3073,6 +3083,7 @@
     },
     {
       "id": "dirty-south-classics-no-lie",
+      "deezerURL": "https://www.deezer.com/track/106344202",
       "title": "No Lie",
       "artist": "2 Chainz, Drake",
       "stationIds": [
@@ -3098,6 +3109,7 @@
     },
     {
       "id": "dirty-south-classics-still-ballin-nitty-remix",
+      "deezerURL": "https://www.deezer.com/track/646309982",
       "title": "Still Ballin' (Nitty Remix)",
       "artist": "2Pac, Trick Daddy",
       "stationIds": [
@@ -3265,6 +3277,7 @@
     },
     {
       "id": "dirty-south-classics-holidae-in",
+      "deezerURL": "https://www.deezer.com/track/1964218277",
       "title": "Holidae In",
       "artist": "Chingy, Ludacris, Snoop Dogg",
       "stationIds": [
@@ -3393,6 +3406,7 @@
     },
     {
       "id": "dirty-south-classics-born-n-raised",
+      "deezerURL": "https://www.deezer.com/track/2368912",
       "title": "Born N Raised",
       "artist": "DJ Khaled, Trick Daddy, Rick Ross, Pitbull",
       "stationIds": [
@@ -3604,6 +3618,7 @@
     },
     {
       "id": "dirty-south-classics-who-dat",
+      "deezerURL": "https://www.deezer.com/track/3497763",
       "title": "Who Dat",
       "artist": "JT Money ft. Solé",
       "stationIds": [
@@ -3629,6 +3644,7 @@
     },
     {
       "id": "dirty-south-classics-slow-motion",
+      "deezerURL": "https://www.deezer.com/track/2330772",
       "title": "Slow Motion",
       "artist": "Juvenile, Soulja Slim",
       "stationIds": [
@@ -3712,6 +3728,7 @@
     },
     {
       "id": "dirty-south-classics-what-u-gon-do",
+      "deezerURL": "https://www.deezer.com/track/10215864",
       "title": "What U Gon' Do",
       "artist": "Lil Jon & the Eastside Boyz ft. Lil Scrappy",
       "stationIds": [
@@ -3962,6 +3979,7 @@
     },
     {
       "id": "dirty-south-classics-what-s-happenin",
+      "deezerURL": "https://www.deezer.com/track/2374791",
       "title": "What's Happenin!",
       "artist": "Ying Yang Twins, Trick Daddy",
       "stationIds": [
@@ -4197,6 +4215,7 @@
     },
     {
       "id": "emotion-98-3-fool-if-you-think-it-s-over",
+      "deezerURL": "https://www.deezer.com/track/425540152",
       "title": "Fool (If You Think It's Over)",
       "artist": "Chris Rea",
       "stationIds": [
@@ -4342,6 +4361,7 @@
     },
     {
       "id": "emotion-98-3-kiss-you-all-over",
+      "deezerURL": "https://www.deezer.com/track/1069077",
       "title": "Kiss You All Over",
       "artist": "Exile",
       "stationIds": [
@@ -4417,6 +4437,7 @@
     },
     {
       "id": "emotion-98-3-alone",
+      "deezerURL": "https://www.deezer.com/track/3127630",
       "title": "Alone",
       "artist": "Heart",
       "stationIds": [
@@ -4435,6 +4456,7 @@
     },
     {
       "id": "emotion-98-3-angel-of-the-morning",
+      "deezerURL": "https://www.deezer.com/track/68150736",
       "title": "Angel Of The Morning",
       "artist": "Juice Newton",
       "stationIds": [
@@ -4472,6 +4494,7 @@
     },
     {
       "id": "emotion-98-3-on-my-own",
+      "deezerURL": "https://www.deezer.com/track/25856691",
       "title": "On My Own",
       "artist": "Patti Labelle, Michael McDonald",
       "stationIds": [
@@ -4643,6 +4666,7 @@
     },
     {
       "id": "emotion-98-3-stop-draggin-my-heart-around",
+      "deezerURL": "https://www.deezer.com/track/680609",
       "title": "Stop Draggin' My Heart Around",
       "artist": "Stevie Nicks, Tom Petty and the Heartbreakers",
       "stationIds": [
@@ -4668,6 +4692,7 @@
     },
     {
       "id": "emotion-98-3-drive",
+      "deezerURL": "https://www.deezer.com/track/5094175",
       "title": "Drive",
       "artist": "The Cars",
       "stationIds": [
@@ -5114,6 +5139,7 @@
     },
     {
       "id": "flash-fm-persuasive",
+      "deezerURL": "https://www.deezer.com/track/1825952207",
       "title": "Persuasive",
       "artist": "Doechii, SZA",
       "stationIds": [
@@ -5184,6 +5210,7 @@
     },
     {
       "id": "flash-fm-cool-kids",
+      "deezerURL": "https://www.deezer.com/track/83756190",
       "title": "Cool Kids",
       "artist": "Echosmith",
       "stationIds": [
@@ -5432,6 +5459,7 @@
     },
     {
       "id": "flash-fm-earthquake",
+      "deezerURL": "https://www.deezer.com/track/3217601431",
       "title": "earthquake",
       "artist": "JISOO",
       "stationIds": [
@@ -5533,6 +5561,7 @@
     },
     {
       "id": "flash-fm-motivation",
+      "deezerURL": "https://www.deezer.com/track/12818629",
       "title": "Motivation",
       "artist": "Kelly Rowland, Lil Wayne",
       "stationIds": [
@@ -5577,6 +5606,7 @@
     },
     {
       "id": "flash-fm-turn-me-on",
+      "deezerURL": "https://www.deezer.com/track/705531",
       "title": "Turn Me On",
       "artist": "Kevin Lyttle",
       "stationIds": [
@@ -5614,6 +5644,7 @@
     },
     {
       "id": "flash-fm-bulletproof",
+      "deezerURL": "https://www.deezer.com/track/7332593",
       "title": "Bulletproof",
       "artist": "La Roux",
       "stationIds": [
@@ -5677,6 +5708,7 @@
     },
     {
       "id": "flash-fm-lean-on",
+      "deezerURL": "https://www.deezer.com/track/113876568",
       "title": "Lean On",
       "artist": "Major Lazer, DJ Snake, MØ",
       "stationIds": [
@@ -5841,6 +5873,7 @@
     },
     {
       "id": "flash-fm-good-4-u",
+      "deezerURL": "https://www.deezer.com/track/1378342622",
       "title": "good 4 u",
       "artist": "Olivia Rodrigo",
       "stationIds": [
@@ -5878,6 +5911,7 @@
     },
     {
       "id": "flash-fm-show-me-love",
+      "deezerURL": "https://www.deezer.com/track/2900091",
       "title": "Show Me Love",
       "artist": "Robyn",
       "stationIds": [
@@ -6055,6 +6089,7 @@
     },
     {
       "id": "flash-fm-wanderlust",
+      "deezerURL": "https://www.deezer.com/track/70106525",
       "title": "Wanderlust",
       "artist": "The Weeknd",
       "stationIds": [
@@ -6915,6 +6950,7 @@
     },
     {
       "id": "gloriana-blues-radio-that-s-all-right",
+      "deezerURL": "https://www.deezer.com/track/14915972",
       "title": "That's All Right",
       "artist": "Jimmy Rogers",
       "stationIds": [
@@ -6952,6 +6988,7 @@
     },
     {
       "id": "gloriana-blues-radio-dimples",
+      "deezerURL": "https://www.deezer.com/track/62069249",
       "title": "Dimples",
       "artist": "John Lee Hooker",
       "stationIds": [
@@ -7008,6 +7045,7 @@
     },
     {
       "id": "gloriana-blues-radio-back-to-new-orleans",
+      "deezerURL": "https://www.deezer.com/track/68875548",
       "title": "Back to New Orleans",
       "artist": "Lightnin' Hopkins",
       "stationIds": [
@@ -7026,6 +7064,7 @@
     },
     {
       "id": "gloriana-blues-radio-hoodoo-blues",
+      "deezerURL": "https://www.deezer.com/track/1012733782",
       "title": "Hoodoo Blues",
       "artist": "Lightnin' Slim",
       "stationIds": [
@@ -7044,6 +7083,7 @@
     },
     {
       "id": "gloriana-blues-radio-me-and-my-chauffeur-blues",
+      "deezerURL": "https://www.deezer.com/track/7429452",
       "title": "Me and My Chauffeur Blues",
       "artist": "Little Walter, Memphis Minnie",
       "stationIds": [
@@ -7069,6 +7109,7 @@
     },
     {
       "id": "gloriana-blues-radio-got-my-mojo-working",
+      "deezerURL": "https://www.deezer.com/track/21098451",
       "title": "Got My Mojo Working",
       "artist": "Muddy Waters",
       "stationIds": [
@@ -7132,6 +7173,7 @@
     },
     {
       "id": "gloriana-blues-radio-baby-scratch-my-back",
+      "deezerURL": "https://www.deezer.com/track/598057512",
       "title": "Baby Scratch My Back",
       "artist": "Slim Harpo",
       "stationIds": [
@@ -7150,6 +7192,7 @@
     },
     {
       "id": "gloriana-blues-radio-bring-it-on-home",
+      "deezerURL": "https://www.deezer.com/track/561862822",
       "title": "Bring It On Home",
       "artist": "Sonny Boy Williamson II",
       "stationIds": [
@@ -7267,6 +7310,7 @@
     },
     {
       "id": "honey-fm-whip-appeal",
+      "deezerURL": "https://www.deezer.com/track/849273",
       "title": "Whip Appeal",
       "artist": "Babyface",
       "stationIds": [
@@ -7285,6 +7329,7 @@
     },
     {
       "id": "honey-fm-hit-em-up-style-oops",
+      "deezerURL": "https://www.deezer.com/track/958747",
       "title": "Hit 'Em up Style (Oops!)",
       "artist": "Blu Cantrell",
       "stationIds": [
@@ -7548,6 +7593,7 @@
     },
     {
       "id": "honey-fm-looking-for-a-new-love",
+      "deezerURL": "https://www.deezer.com/track/2293105",
       "title": "Looking For A New Love",
       "artist": "Jody Watley",
       "stationIds": [
@@ -7770,6 +7816,7 @@
     },
     {
       "id": "honey-fm-creep",
+      "deezerURL": "https://www.deezer.com/track/1043879",
       "title": "Creep",
       "artist": "TLC",
       "stationIds": [
@@ -7999,6 +8046,7 @@
     },
     {
       "id": "honey-fm-solid",
+      "deezerURL": "https://www.deezer.com/track/3387422",
       "title": "Solid",
       "artist": "Ashford & Simpson",
       "stationIds": [
@@ -8100,6 +8148,7 @@
     },
     {
       "id": "honey-fm-shake-you-down",
+      "deezerURL": "https://www.deezer.com/track/851161",
       "title": "Shake You Down",
       "artist": "Gregory Abbott",
       "stationIds": [
@@ -8194,7 +8243,7 @@
     },
     {
       "id": "honey-fm-vision-of-love",
-      "deezerURL": "https://www.deezer.com/track/596011",
+      "deezerURL": "https://www.deezer.com/track/1055713",
       "title": "Vision of Love",
       "artist": "Mariah Carey",
       "stationIds": [
@@ -8724,6 +8773,7 @@
     },
     {
       "id": "kaleidoscope-fm-hai-capito-o-no",
+      "deezerURL": "https://www.deezer.com/track/1593054721",
       "title": "Hai capito o no?",
       "artist": "Ron",
       "stationIds": [
@@ -9012,6 +9062,7 @@
     },
     {
       "id": "leonida-jazz-radio-crosswind",
+      "deezerURL": "https://www.deezer.com/track/676417",
       "title": "Crosswind",
       "artist": "Billy Cobham",
       "stationIds": [
@@ -9030,6 +9081,7 @@
     },
     {
       "id": "leonida-jazz-radio-night-crawler",
+      "deezerURL": "https://www.deezer.com/track/526495522",
       "title": "Night Crawler",
       "artist": "Bob James",
       "stationIds": [
@@ -9168,6 +9220,7 @@
     },
     {
       "id": "leonida-jazz-radio-valdez-in-the-country",
+      "deezerURL": "https://www.deezer.com/track/23262811",
       "title": "Valdez in the Country",
       "artist": "Donny Hathaway",
       "stationIds": [
@@ -9495,6 +9548,7 @@
     },
     {
       "id": "leonida-jazz-radio-hotel-alphonso",
+      "deezerURL": "https://www.deezer.com/track/4437553401",
       "title": "Hotel Alphonso",
       "artist": "Joe Armon-Jones",
       "stationIds": [
@@ -9576,6 +9630,7 @@
     },
     {
       "id": "radio-la-ola-sopa-de-caracol-original-caribe-mix",
+      "deezerURL": "https://www.deezer.com/track/1013202052",
       "title": "Sopa de Caracol (Original Caribe Mix)",
       "artist": "Banda Blanca",
       "stationIds": [
@@ -9835,6 +9890,7 @@
     },
     {
       "id": "radio-la-ola-rebelion-no-le-pegue-a-la-negra",
+      "deezerURL": "https://www.deezer.com/track/427053592",
       "title": "Rebelión (No Le Pegue a la Negra)",
       "artist": "Joe Arroyo y La Verdad",
       "stationIds": [
@@ -9853,6 +9909,7 @@
     },
     {
       "id": "radio-la-ola-pavo-real",
+      "deezerURL": "https://www.deezer.com/track/13247318",
       "title": "Pavo Real",
       "artist": "José Luis Rodríguez",
       "stationIds": [
@@ -9980,6 +10037,7 @@
     },
     {
       "id": "radio-la-ola-ligia-elena",
+      "deezerURL": "https://www.deezer.com/track/111127104",
       "title": "Ligia Elena",
       "artist": "Rubén Blades, Willie Colón",
       "stationIds": [
@@ -10030,6 +10088,7 @@
     },
     {
       "id": "radio-la-ola-pedro-navaja",
+      "deezerURL": "https://www.deezer.com/track/686149412",
       "title": "Pedro Navaja",
       "artist": "Willie Colón, Rubén Blades",
       "stationIds": [
@@ -10055,6 +10114,7 @@
     },
     {
       "id": "radio-la-ola-soy-guajiro",
+      "deezerURL": "https://www.deezer.com/track/67164065",
       "title": "Soy Guajiro",
       "artist": "Willy Chirino",
       "stationIds": [
@@ -10187,6 +10247,7 @@
     },
     {
       "id": "radio-on-u-skylarking",
+      "deezerURL": "https://www.deezer.com/track/4205191842",
       "title": "Skylarking",
       "artist": "Horace Andy",
       "stationIds": [
@@ -10243,6 +10304,7 @@
     },
     {
       "id": "radio-on-u-everything-i-own",
+      "deezerURL": "https://www.deezer.com/track/3786381492",
       "title": "Everything I Own",
       "artist": "Ken Boothe",
       "stationIds": [
@@ -10440,6 +10502,7 @@
     },
     {
       "id": "stockyard-fm-all-u-writers",
+      "deezerURL": "https://www.deezer.com/track/109272398",
       "title": "All U Writers",
       "artist": "!!!",
       "stationIds": [
@@ -10458,6 +10521,7 @@
     },
     {
       "id": "stockyard-fm-off-the-grid",
+      "deezerURL": "https://www.deezer.com/track/742211382",
       "title": "Off The Grid",
       "artist": "!!! ft. Meah Pace",
       "stationIds": [
@@ -10611,7 +10675,7 @@
     },
     {
       "id": "stockyard-fm-emerge",
-      "deezerURL": "https://www.deezer.com/track/1379046822",
+      "deezerURL": "https://www.deezer.com/track/4271445912",
       "title": "Emerge",
       "artist": "Fischerspooner",
       "stationIds": [
@@ -10810,6 +10874,7 @@
     },
     {
       "id": "stockyard-fm-i-wanna-be-your-slave",
+      "deezerURL": "https://www.deezer.com/track/1279728532",
       "title": "I WANNA BE YOUR SLAVE",
       "artist": "Måneskin",
       "stationIds": [
@@ -11005,6 +11070,7 @@
     },
     {
       "id": "stockyard-fm-4eva",
+      "deezerURL": "https://www.deezer.com/track/2620898112",
       "title": "4eva",
       "artist": "Shygirl, Empress Of & Kingdom",
       "stationIds": [
@@ -11170,6 +11236,7 @@
     },
     {
       "id": "stockyard-fm-there-is-only-us",
+      "deezerURL": "https://www.deezer.com/track/4437553361",
       "title": "There Is Only Us",
       "artist": "Favored Nations",
       "stationIds": [
@@ -12464,6 +12531,7 @@
     },
     {
       "id": "the-vault-radio-brighter-days-marco-lys-remix",
+      "deezerURL": "https://www.deezer.com/track/2000315707",
       "title": "Brighter Days (Marco Lys Remix)",
       "artist": "Cajmere ft. Dajae",
       "stationIds": [
@@ -12593,6 +12661,7 @@
     },
     {
       "id": "the-vault-radio-ye-ye",
+      "deezerURL": "https://www.deezer.com/track/408329632",
       "title": "Ye Ye",
       "artist": "Daphni",
       "stationIds": [
@@ -12704,6 +12773,7 @@
     },
     {
       "id": "vice-city-rap-radio-players",
+      "deezerURL": "https://www.deezer.com/track/2032141427",
       "title": "Players",
       "artist": "Coi Leray",
       "stationIds": [
@@ -12812,6 +12882,7 @@
     },
     {
       "id": "vice-city-rap-radio-all-there",
+      "deezerURL": "https://www.deezer.com/track/135047380",
       "title": "All There",
       "artist": "Jeezy ft. Bankroll Fresh",
       "stationIds": [
@@ -13618,6 +13689,7 @@
     },
     {
       "id": "vice-city-fm-e-mc2",
+      "deezerURL": "https://www.deezer.com/track/612464",
       "title": "E = MC2",
       "artist": "Big Audio Dynamite",
       "stationIds": [
@@ -13655,6 +13727,7 @@
     },
     {
       "id": "vice-city-fm-loverboy",
+      "deezerURL": "https://www.deezer.com/track/13707576",
       "title": "Loverboy",
       "artist": "Billy Ocean",
       "stationIds": [
@@ -13692,6 +13765,7 @@
     },
     {
       "id": "vice-city-fm-kiss-and-tell",
+      "deezerURL": "https://www.deezer.com/track/3717598762",
       "title": "Kiss and Tell",
       "artist": "Bryan Ferry",
       "stationIds": [
@@ -13710,6 +13784,7 @@
     },
     {
       "id": "vice-city-fm-searching",
+      "deezerURL": "https://www.deezer.com/track/89953385",
       "title": "Searching",
       "artist": "Change",
       "stationIds": [
@@ -13728,6 +13803,7 @@
     },
     {
       "id": "vice-city-fm-working-with-fire-and-steel",
+      "deezerURL": "https://www.deezer.com/track/3360288",
       "title": "Working With Fire And Steel",
       "artist": "China Crisis",
       "stationIds": [
@@ -13765,7 +13841,7 @@
     },
     {
       "id": "vice-city-fm-name-and-number",
-      "deezerURL": "https://www.deezer.com/track/3603751882",
+      "deezerURL": "https://www.deezer.com/track/4487055042",
       "title": "Name and Number",
       "artist": "Curiosity Killed The Cat",
       "stationIds": [
@@ -14089,6 +14165,7 @@
     },
     {
       "id": "vice-city-fm-we-don-t-have-to-take-our-clothes-off",
+      "deezerURL": "https://www.deezer.com/track/12345629",
       "title": "We Don't Have To Take Our Clothes Off",
       "artist": "Jermaine Stewart",
       "stationIds": [
@@ -14240,6 +14317,7 @@
     },
     {
       "id": "vice-city-fm-all-night-long-all-night",
+      "deezerURL": "https://www.deezer.com/track/7278898",
       "title": "All Night Long (All Night)",
       "artist": "Lionel Richie",
       "stationIds": [
@@ -14417,6 +14495,7 @@
     },
     {
       "id": "vice-city-fm-duel-bittersweet-the-third-side-face-to-face",
+      "deezerURL": "https://www.deezer.com/track/1483921932",
       "title": "Duel (Bittersweet) The Third Side Face To Face",
       "artist": "Propaganda",
       "stationIds": [
@@ -14435,6 +14514,7 @@
     },
     {
       "id": "vice-city-fm-heartbeat",
+      "deezerURL": "https://www.deezer.com/track/67943012",
       "title": "Heartbeat",
       "artist": "Red 7",
       "stationIds": [
@@ -14491,6 +14571,7 @@
     },
     {
       "id": "vice-city-fm-alive-and-kicking",
+      "deezerURL": "https://www.deezer.com/track/912830072",
       "title": "Alive and Kicking",
       "artist": "Simple Minds",
       "stationIds": [
@@ -14528,6 +14609,7 @@
     },
     {
       "id": "vice-city-fm-money-s-too-tight-to-mention",
+      "deezerURL": "https://www.deezer.com/track/2476999",
       "title": "Money's Too Tight (To Mention)",
       "artist": "Simply Red",
       "stationIds": [
@@ -14641,6 +14723,7 @@
     },
     {
       "id": "vice-city-fm-head-over-heels",
+      "deezerURL": "https://www.deezer.com/track/424565892",
       "title": "Head Over Heels",
       "artist": "Tears For Fears",
       "stationIds": [
@@ -14697,6 +14780,7 @@
     },
     {
       "id": "vice-city-fm-passion",
+      "deezerURL": "https://www.deezer.com/track/78630051",
       "title": "Passion",
       "artist": "The Flirts",
       "stationIds": [
@@ -14715,6 +14799,7 @@
     },
     {
       "id": "vice-city-fm-suddenly-last-summer",
+      "deezerURL": "https://www.deezer.com/track/810587162",
       "title": "Suddenly Last Summer",
       "artist": "The Motels",
       "stationIds": [
@@ -14784,6 +14869,7 @@
     },
     {
       "id": "vice-city-fm-walking-on-the-moon",
+      "deezerURL": "https://www.deezer.com/track/2525866",
       "title": "Walking On The Moon",
       "artist": "The Police",
       "stationIds": [
@@ -14821,6 +14907,7 @@
     },
     {
       "id": "vice-city-fm-love-on-your-side",
+      "deezerURL": "https://www.deezer.com/track/3786098712",
       "title": "Love On Your Side",
       "artist": "The Thompson Twins",
       "stationIds": [
@@ -14947,6 +15034,7 @@
     },
     {
       "id": "v-rock-rockin-into-the-night",
+      "deezerURL": "https://www.deezer.com/track/7375426",
       "title": "Rockin' Into The Night",
       "artist": "38 Special",
       "stationIds": [
@@ -14965,6 +15053,7 @@
     },
     {
       "id": "v-rock-sin-city",
+      "deezerURL": "https://www.deezer.com/track/92722990",
       "title": "Sin City",
       "artist": "AC/DC",
       "stationIds": [
@@ -15040,6 +15129,7 @@
     },
     {
       "id": "v-rock-everybody-wants-you",
+      "deezerURL": "https://www.deezer.com/track/6854027",
       "title": "Everybody Wants You",
       "artist": "Billy Squier",
       "stationIds": [
@@ -15343,6 +15433,7 @@
     },
     {
       "id": "v-rock-black-cars",
+      "deezerURL": "https://www.deezer.com/track/5079680",
       "title": "Black Cars",
       "artist": "Gino Vannelli",
       "stationIds": [
@@ -15380,6 +15471,7 @@
     },
     {
       "id": "v-rock-i-want-a-new-drug",
+      "deezerURL": "https://www.deezer.com/track/3116045",
       "title": "I Want a New Drug",
       "artist": "Huey Lewis & The News",
       "stationIds": [
@@ -15449,6 +15541,7 @@
     },
     {
       "id": "v-rock-find-your-way-back",
+      "deezerURL": "https://www.deezer.com/track/602137862",
       "title": "Find Your Way Back",
       "artist": "Jefferson Starship",
       "stationIds": [
@@ -15671,6 +15764,7 @@
     },
     {
       "id": "v-rock-hammer-to-fall",
+      "deezerURL": "https://www.deezer.com/track/4092335541",
       "title": "Hammer To Fall",
       "artist": "Queen",
       "stationIds": [
@@ -15708,6 +15802,7 @@
     },
     {
       "id": "v-rock-take-it-on-the-run",
+      "deezerURL": "https://www.deezer.com/track/12754211",
       "title": "Take It On the Run",
       "artist": "REO Speedwagon",
       "stationIds": [
@@ -15726,6 +15821,7 @@
     },
     {
       "id": "v-rock-love-the-one-you-re-with",
+      "deezerURL": "https://www.deezer.com/track/762021",
       "title": "Love the One You're With",
       "artist": "Stephen Stills",
       "stationIds": [
@@ -15953,6 +16049,7 @@
     },
     {
       "id": "v-rock-bargain",
+      "deezerURL": "https://www.deezer.com/track/2121806",
       "title": "Bargain",
       "artist": "The Who",
       "stationIds": [
@@ -15971,6 +16068,7 @@
     },
     {
       "id": "v-rock-better-be-good-to-me",
+      "deezerURL": "https://www.deezer.com/track/3167296",
       "title": "Better Be Good to Me",
       "artist": "Tina Turner",
       "stationIds": [
@@ -16382,6 +16480,7 @@
     },
     {
       "id": "worldwide-fm-hold-tight",
+      "deezerURL": "https://www.deezer.com/track/52554681",
       "title": "Hold Tight",
       "artist": "Change",
       "stationIds": [
@@ -16426,6 +16525,7 @@
     },
     {
       "id": "worldwide-fm-glad-to-know-you-todd-terje-re-edit",
+      "deezerURL": "https://www.deezer.com/track/4116688371",
       "title": "Glad To Know You (Todd Terje Re-Edit)",
       "artist": "Chaz Jankel",
       "stationIds": [
@@ -16444,6 +16544,7 @@
     },
     {
       "id": "worldwide-fm-atmosphere-strut",
+      "deezerURL": "https://www.deezer.com/track/62960864",
       "title": "Atmosphere Strut",
       "artist": "Cloud One",
       "stationIds": [
@@ -16932,6 +17033,7 @@
     },
     {
       "id": "worldwide-fm-ain-t-it-time",
+      "deezerURL": "https://www.deezer.com/track/141619741",
       "title": "Ain't It Time",
       "artist": "Queen Yahna",
       "stationIds": [
@@ -16988,6 +17090,7 @@
     },
     {
       "id": "worldwide-fm-si-phan-don-lovers-rock",
+      "deezerURL": "https://www.deezer.com/track/3440908121",
       "title": "Si Phan Don Lovers Rock",
       "artist": "Srirajah Sound System ft. Molam Inteng Keawbuala",
       "stationIds": [
@@ -17297,6 +17400,7 @@
     },
     {
       "id": "dj-bodega-712pm",
+      "deezerURL": "https://www.deezer.com/track/1736557517",
       "title": "712PM",
       "artist": "Future",
       "stationIds": [
@@ -17332,6 +17436,7 @@
     },
     {
       "id": "dj-bodega-nonstop",
+      "deezerURL": "https://www.deezer.com/track/533609202",
       "title": "Nonstop",
       "artist": "Drake",
       "stationIds": [
@@ -17488,6 +17593,7 @@
     },
     {
       "id": "dj-bodega-whatchu-know-about-me",
+      "deezerURL": "https://www.deezer.com/track/3036423051",
       "title": "WHATCHU KNOW ABOUT ME",
       "artist": "GloRilla, Sexyy Red",
       "stationIds": [
@@ -17607,6 +17713,7 @@
     },
     {
       "id": "dj-bodega-soak-city",
+      "deezerURL": "https://www.deezer.com/track/2441288835",
       "title": "Soak City",
       "artist": "310babii ft. Mustard, Tyga, Blueface, OhGeesy & BlueBucksClan",
       "stationIds": [
@@ -17660,6 +17767,7 @@
     },
     {
       "id": "dj-bodega-one-of-them-ones",
+      "deezerURL": "https://www.deezer.com/track/3731915652",
       "title": "One of Them Ones",
       "artist": "Mustard ft. Quavo & Rob49",
       "stationIds": [
@@ -17685,6 +17793,7 @@
     },
     {
       "id": "dj-bodega-my-neck-my-back-lick-it",
+      "deezerURL": "https://www.deezer.com/track/99344658",
       "title": "My Neck, My Back (Lick It)",
       "artist": "Khia",
       "stationIds": [
@@ -17806,6 +17915,7 @@
     },
     {
       "id": "dj-bodega-type-shit",
+      "deezerURL": "https://www.deezer.com/track/2715581042",
       "title": "Type Shit",
       "artist": "Future, Metro Boomin, Travis Scott & Playboi Carti",
       "stationIds": [
@@ -17967,6 +18077,7 @@
     },
     {
       "id": "dj-bodega-whim-whamiee",
+      "deezerURL": "https://www.deezer.com/track/3308139511",
       "title": "WHIM WHAMIEE",
       "artist": "PLUTO & YKNIECE",
       "stationIds": [
@@ -18128,6 +18239,7 @@
     },
     {
       "id": "dj-bodega-cant-fuck-wit-me",
+      "deezerURL": "https://www.deezer.com/track/3907012",
       "title": "Can’t Fuck wit Me",
       "artist": "Trick Daddy",
       "stationIds": [
@@ -18146,6 +18258,7 @@
     },
     {
       "id": "dj-bodega-bad-and-boujee",
+      "deezerURL": "https://www.deezer.com/track/1693337757",
       "title": "Bad and Boujee",
       "artist": "Migos & Lil Uzi Vert",
       "stationIds": [
@@ -18171,6 +18284,7 @@
     },
     {
       "id": "dj-bodega-she-make-it-clap-remix",
+      "deezerURL": "https://www.deezer.com/track/1431696012",
       "title": "She Make It Clap (Remix)",
       "artist": "Soulja Boy & French Montana",
       "stationIds": [
@@ -18290,6 +18404,7 @@
     },
     {
       "id": "dj-stevie-j-fe-n",
+      "deezerURL": "https://www.deezer.com/track/2386586085",
       "title": "FE!N",
       "artist": "Travis Scott, Playboi Carti",
       "stationIds": [
@@ -18456,6 +18571,7 @@
     },
     {
       "id": "dj-stevie-j-nokia",
+      "deezerURL": "https://www.deezer.com/track/4295078752",
       "title": "NOKIA",
       "artist": "Drake",
       "stationIds": [
@@ -18493,6 +18609,7 @@
     },
     {
       "id": "dj-stevie-j-band4band",
+      "deezerURL": "https://www.deezer.com/track/2816017052",
       "title": "BAND4BAND",
       "artist": "Central Cee & Lil Baby",
       "stationIds": [
@@ -18511,6 +18628,7 @@
     },
     {
       "id": "dj-stevie-j-dior",
+      "deezerURL": "https://www.deezer.com/track/3529770711",
       "title": "Dior",
       "artist": "Pop Smoke",
       "stationIds": [
@@ -18555,6 +18673,7 @@
     },
     {
       "id": "dj-stevie-j-t-shirt",
+      "deezerURL": "https://www.deezer.com/track/1693337737",
       "title": "T-Shirt",
       "artist": "Migos",
       "stationIds": [
@@ -18592,6 +18711,7 @@
     },
     {
       "id": "dj-stevie-j-dummy-prod-tay-keith",
+      "deezerURL": "https://www.deezer.com/track/4077319811",
       "title": "DUMMY (Prod. Tay Keith)",
       "artist": "Key Glock",
       "stationIds": [
@@ -18722,6 +18842,7 @@
     },
     {
       "id": "dj-stevie-j-fried-she-a-vibe",
+      "deezerURL": "https://www.deezer.com/track/2715581112",
       "title": "Fried (She a Vibe)",
       "artist": "Future, Metro Boomin",
       "stationIds": [
@@ -18879,6 +19000,7 @@
     },
     {
       "id": "dj-sniper-la-perle-ou-pa-ka-fe-sa",
+      "deezerURL": "https://www.deezer.com/track/94861842",
       "title": "Ou Pa Ka Fè Sa",
       "artist": "DJ Platinum D",
       "stationIds": [
@@ -18897,6 +19019,7 @@
     },
     {
       "id": "dj-sniper-la-perle-la-familia",
+      "deezerURL": "https://www.deezer.com/track/2324145725",
       "title": "La Familia",
       "artist": "Djakout",
       "stationIds": [
@@ -19138,6 +19261,7 @@
     },
     {
       "id": "dj-sniper-la-perle-tu-me-touches",
+      "deezerURL": "https://www.deezer.com/track/16637223",
       "title": "Tu Me Touches",
       "artist": "T-Vice",
       "stationIds": [
