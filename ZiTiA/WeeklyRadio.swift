@@ -1,4 +1,3 @@
-#if WEEKLY_RADIO
 import AVFoundation
 import Combine
 import Foundation
@@ -225,5 +224,3 @@ import MusicKit
         status = message
     }
 }
-
-#endif

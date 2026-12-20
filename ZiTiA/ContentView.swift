@@ -320,7 +320,22 @@ private struct OriginalStationArtwork: View {
 }
 
 // Original generated covers keep the catalogue visually distinct without bundling third-party art.
-private struct RecordCover: View {
+private struct RecordPattern: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let size = min(proxy.size.width, proxy.size.height)
+            ZStack {
+                Circle().stroke(.white.opacity(0.12), lineWidth: size * 0.10)
+                    .frame(width: size * 0.65, height: size * 0.65)
+                Circle().fill(.white.opacity(0.12))
+                    .frame(width: size * 0.09, height: size * 0.09)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+    }
+}
+
+struct RecordCover: View {
     let title: String
     let subtitle: String
     let seed: String
@@ -360,16 +375,7 @@ private struct RecordCover: View {
         GeometryReader { coverBounds in
         ZStack {
             LinearGradient(colors: Self.palette(for: seed), startPoint: .topLeading, endPoint: .bottomTrailing)
-            GeometryReader { proxy in
-                let size = min(proxy.size.width, proxy.size.height)
-                ZStack {
-                    Circle().stroke(.white.opacity(0.12), lineWidth: size * 0.10)
-                        .frame(width: size * 0.65, height: size * 0.65)
-                    Circle().fill(.white.opacity(0.12))
-                        .frame(width: size * 0.09, height: size * 0.09)
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height)
-            }
+            RecordPattern()
             if locked {
                 Color.black.opacity(0.42)
                 Image(systemName: "lock.fill")
@@ -453,12 +459,75 @@ private struct StationFilterMenu: UIViewRepresentable {
 }
 #endif
 
+private struct HuntSummary: View {
+    let hunt: StationHunt
+    let ids: Set<String>
+    var tracks: [Track]? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        let complete = ids.count >= StationHunt.goal
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Weekly station hunt", systemImage: complete ? "checkmark.circle.fill" : "radio")
+                    .font(.headline)
+                Spacer(minLength: 4)
+                if tracks == nil {
+                    Image(systemName: "chevron.right").font(.caption.bold()).accessibilityHidden(true)
+                }
+            }
+            HStack(spacing: 12) {
+                if tracks == nil && !textSize.isAccessibilitySize {
+                    StationCover(station: hunt.station, label: String(localized: "RADIO"))
+                        .frame(width: 56, height: 56)
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    if complete {
+                        Text(hunt.station.name).font(.subheadline.bold())
+                    } else {
+                        Text("Scan \(StationHunt.goal) different songs from \(hunt.station.name).")
+                    }
+                    Text(complete ? String(localized: "Hunt complete · New hunt next week") :
+                            String(localized: "\(ids.count) of \(StationHunt.goal) collected · Resets next week"))
+                        .font(.caption.weight(.medium)).foregroundStyle(.primary.opacity(0.82))
+                }
+            }
+            HStack(spacing: 6) {
+                ForEach(0..<StationHunt.goal, id: \.self) { index in
+                    Capsule().fill(index < ids.count ? Color.accentColor : Color.primary.opacity(0.2))
+                        .frame(height: 6)
+                }
+            }
+            .accessibilityHidden(true)
+            if let tracks {
+                ForEach(tracks.filter { ids.contains($0.id) }) { track in
+                    Label {
+                        VStack(alignment: .leading) {
+                            Text(track.title).font(.subheadline.bold())
+                            Text(track.artist).font(.caption).foregroundStyle(.primary.opacity(0.82))
+                        }
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
+                    }
+                }
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(16)
+        .background(tracks == nil ? Color.black.opacity(0.32) : Color.primary.opacity(0.08),
+                    in: RoundedRectangle(cornerRadius: 18))
+        .animation(reduced ? nil : .smooth(duration: 0.28), value: ids.count)
+    }
+}
+
 private struct StationDetailScreen<Destination: View>: View {
     let station: Station
     let tracks: [Track]
     let label: String
     @ObservedObject var store: CollectionStore
     @ViewBuilder var destination: (Track) -> Destination
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var showDiscoveredOnly = false
     @State private var alphabetical = false
 
@@ -493,6 +562,11 @@ private struct StationDetailScreen<Destination: View>: View {
                     }
                 }.frame(maxWidth: .infinity).padding(.top, 12)
 
+                TimelineView(.periodic(from: StationHunt.epoch, by: StationHunt.weekLength)) { context in
+                    if let hunt = store.hunt(on: context.date), hunt.station.id == station.id {
+                        HuntSummary(hunt: hunt, ids: hunt.tracks(in: store.huntProgress), tracks: tracks)
+                    }
+                }
                 if tracks.isEmpty {
                     Text("No song playlist is listed for this talk station.")
                         .foregroundStyle(.secondary)
@@ -512,7 +586,7 @@ private struct StationDetailScreen<Destination: View>: View {
                     LazyVStack(spacing: 0) {
                         ForEach(visibleTracks) { track in
                             if store.collected.contains(track.id) {
-                                NavigationLink { destination(track) } label: { songRow(track) }.buttonStyle(.plain)
+                                NavigationLink { destination(track) } label: { songRow(track) }.buttonStyle(CoverPressStyle())
                             } else { songRow(track) }
                             Rectangle().fill(Color.primary.opacity(0.15)).frame(height: 0.5).padding(.leading, 66)
                         }
@@ -556,17 +630,17 @@ private struct StationDetailScreen<Destination: View>: View {
                 .frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 4) {
                 Text(unlocked ? track.title : String(localized: "Undiscovered track"))
-                    .font(.subheadline.weight(.semibold)).lineLimit(2)
+                    .font(.subheadline.weight(.semibold)).lineLimit(textSize.isAccessibilitySize ? nil : 2)
                 Text(unlocked ? track.artist : String(localized: "Locked · Collect to reveal"))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(textSize.isAccessibilitySize ? nil : 1)
             }
             Spacer()
             if unlocked { Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary) }
-        }.padding(.vertical, 10).contentShape(Rectangle())
+        }.multilineTextAlignment(.leading).padding(.vertical, 10).contentShape(Rectangle())
     }
 }
 
-private enum RadioPrint {
+enum RadioPrint {
     // Colors sampled from the bundled Dirty South Classics, Flash FM and Cocoteo posters.
     static let midnight = Color(red: 12/255, green: 27/255, blue: 52/255)
     static let paper = Color(red: 252/255, green: 246/255, blue: 251/255)
@@ -575,7 +649,7 @@ private enum RadioPrint {
     static let amber = Color(red: 1, green: 162/255, blue: 56/255)
 }
 
-private struct CatalogueBackdrop: ViewModifier {
+struct CatalogueBackdrop: ViewModifier {
     @Environment(\.colorScheme) private var scheme
     let tint: Color
 
@@ -588,6 +662,49 @@ private struct CatalogueBackdrop: ViewModifier {
             }
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbarColorScheme(scheme, for: .navigationBar, .tabBar)
+    }
+}
+
+private struct FeaturedStations<Heading: View, Card: View>: View {
+    let stations: [Station]
+    @ViewBuilder let heading: () -> Heading
+    @ViewBuilder let card: (Station) -> Card
+    @State private var focusedID: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        let index = stations.firstIndex { $0.id == focusedID } ?? 0
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                heading()
+                Spacer()
+                if stations.count > 1 {
+                    Text("\(index + 1) / \(stations.count)")
+                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                        .accessibilityHidden(true)
+                }
+            }
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: 16) {
+                    ForEach(stations) { station in
+                        card(station)
+                            .containerRelativeFrame(.horizontal) { width, _ in
+                                min(textSize.isAccessibilitySize ? 400 : 300, width * 0.84)
+                            }
+                            .scrollTransition(.interactive, axis: .horizontal) { view, phase in
+                                view.scaleEffect(reduceMotion || phase.isIdentity ? 1 : 0.96)
+                            }
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollIndicators(.hidden)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $focusedID, anchor: .leading)
+        }
     }
 }
 
@@ -611,6 +728,7 @@ struct ContentView: View {
     private var isListening: Bool { collector.isListening }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var message: String? { collector.message }
+    @State private var recognitionPosition = ScrollPosition(edge: .top)
     @State private var scannedSongID: String?
 
     @AppStorage("collectStationID") private var stationID = "flash-fm"
@@ -619,7 +737,14 @@ struct ContentView: View {
     @State private var collectionSearch = ""
     @AppStorage("collectionSpotlightTipSeen") private var spotlightTipSeen = false
     @State private var showingSpotlightTip = false
-    @State private var collectionPath: [String] = []
+    private struct CollectionRoute: Hashable {
+        let id: String
+        let fromGrid: Bool
+    }
+    @Namespace private var collectionCovers
+    @Namespace private var stationCovers
+    @Environment(\.dynamicTypeSize) private var textSize
+    @State private var collectionPath: [CollectionRoute] = []
     @State private var collectionNavigationID = UUID()
     @AppStorage("weeklyHuntPermissionPromptSeen") private var reminderPromptSeen = false
     @State private var showsReminderAlert = false
@@ -658,10 +783,13 @@ struct ContentView: View {
                         .tabItem { Label("Stations", systemImage: "radio") }.tag(Tab.stations)
                     NavigationStack(path: $collectionPath) {
                         collectionView.navigationTitle("Collection")
-                            .navigationDestination(for: String.self) { id in
-                                if let song = store.collectionSongs.first(where: { $0.id == id }) {
-                                    if let track = song.track { trackDetail(track) }
-                                    else if let discovery = song.discovery { foundSongDetail(discovery) }
+                            .navigationDestination(for: CollectionRoute.self) { route in
+                                if let song = store.collectionSongs.first(where: { $0.id == route.id }) {
+                                    Group {
+                                        if let track = song.track { trackDetail(track) }
+                                        else if let discovery = song.discovery { foundSongDetail(discovery) }
+                                    }
+                                    .coverTransition(id: route.fromGrid ? route.id : nil, in: collectionCovers)
                                 } else {
                                     ContentUnavailableView("Song unavailable", systemImage: "music.note")
                                 }
@@ -692,7 +820,10 @@ struct ContentView: View {
         .tint(.accentColor)
         .sheet(item: $diarySong) { song in
             let keys = diaryKeys(for: song.id)
+            let discovery = store.foundSongs.first { keys.contains($0.id) }
+            let seed = song.id.hasPrefix("track:") ? String(song.id.dropFirst(6)) : song.id
             MemoryComposer(title: song.title, artist: song.artist,
+                           coverSeed: seed, artworkURL: discovery?.artworkURL,
                            initialText: diary.memory(for: keys)?.text ?? "",
                            initialScreenshot: diary.screenshotData(for: diary.memory(for: keys))) { sentence, screenshot in
                 try diary.save(sentence, songID: song.id, aliases: keys, screenshotData: screenshot)
@@ -727,7 +858,7 @@ struct ContentView: View {
             showsSiriOnboarding = false
             showsReminderAlert = false
             collectionSearch = ""
-            collectionPath = [song.id]
+            collectionPath = [CollectionRoute(id: song.id, fromGrid: false)]
             collectionNavigationID = UUID()
             selectedTab = .collection
         }
@@ -735,6 +866,14 @@ struct ContentView: View {
             guard let id else { return }
             scannedSongID = id
             showsStation = false
+            if selectedTab == .collect && collector.resultStatus != nil {
+                if collector.resultStatus == .saved && scenePhase == .active {
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) {
+                    recognitionPosition.scrollTo(edge: .top)
+                }
+            }
         }
         .onChange(of: collector.reviewEvent) { _, event in
             pendingReview = canRequestCollectionReview ? event : nil
@@ -785,6 +924,69 @@ struct ContentView: View {
         return store.foundSongs.isEmpty && store.collected.isEmpty ? String(localized: "Hold your phone near the music.") : nil
     }
 
+    private func recognitionHero(song: FoundSong?, station: Station?, bounds: GeometryProxy) -> some View {
+        VStack(spacing: 6) {
+            if let song {
+                let track = catalogueTrack(for: song)
+                let title = track?.title ?? song.title
+                NavigationLink {
+                    discoveryDetail(song, track: track)
+                } label: {
+                    RecordCover(title: title, subtitle: song.artist, seed: song.id, artworkURL: song.artworkURL)
+                        .frame(maxWidth: 280)
+                        .shadow(color: .black.opacity(0.28), radius: 16, y: 8)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Open \(title) by \(song.artist)")
+                discoveryCredit(for: track)
+                    .padding(.top, 10)
+                NavigationLink {
+                    discoveryDetail(song, track: track)
+                } label: {
+                    Text(title).font(.largeTitle.bold())
+                }
+                Text(song.artist).font(.headline)
+                memoryButton(id: track.map { "track:" + $0.id } ?? song.id,
+                             title: title, artist: song.artist)
+            } else if let station {
+                if let logo = station.coverLogoAssetName {
+                    Image(logo).resizable().scaledToFit()
+                        .frame(maxWidth: 255, maxHeight: 220).accessibilityLabel(station.name)
+                } else if station.coverAssetName != nil {
+                    Color.clear.frame(height: 1).accessibilityLabel(station.name)
+                } else {
+                    StationCover(station: station, label: String(localized: "RADIO"))
+                        .frame(maxWidth: 260)
+                }
+            }
+        }
+        .padding(24).frame(maxWidth: .infinity)
+        .padding(.top, song == nil ? bounds.safeAreaInsets.top : 0)
+        .frame(minHeight: min(440, bounds.size.height * 0.53) + (song == nil ? bounds.safeAreaInsets.top : 0))
+        .multilineTextAlignment(.center)
+        .background {
+            if song == nil, let background = station?.coverAssetName {
+                GeometryReader { hero in
+                    ZStack {
+                        Image(background).resizable().scaledToFill()
+                            .frame(width: hero.size.width, height: hero.size.height)
+                            .blur(radius: station?.coverLogoAssetName == nil ? 44 : 0)
+                        if station?.coverLogoAssetName == nil {
+                            Image(background).resizable().scaledToFit()
+                        }
+                    }
+                    .frame(width: hero.size.width, height: hero.size.height).clipped()
+                }
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0.6),
+                        .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                    .clipped()
+            }
+        }
+        .clipped().id(song?.id ?? station?.id)
+        .transition(reduceMotion || song == nil ? AnyTransition.opacity :
+            .asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity), removal: .opacity))
+    }
+
     private var collectView: some View {
         let song = featuredSong
         let radios = store.catalogue?.stations.filter(\.isRadio) ?? []
@@ -797,65 +999,7 @@ struct ContentView: View {
         return GeometryReader { bounds in
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    VStack(spacing: 6) {
-                        if let song {
-                            let track = catalogueTrack(for: song)
-                            let title = track?.title ?? song.title
-                            NavigationLink {
-                                discoveryDetail(song, track: track)
-                            } label: {
-                                RecordCover(title: title, subtitle: song.artist, seed: song.id, artworkURL: song.artworkURL)
-                                    .frame(maxWidth: 280)
-                                    .shadow(color: .black.opacity(0.28), radius: 16, y: 8)
-                                    .contentShape(Rectangle())
-                            }
-                            .accessibilityLabel("Open \(title) by \(song.artist)")
-                            discoveryCredit(for: track)
-                                .padding(.top, 10)
-                            NavigationLink {
-                                discoveryDetail(song, track: track)
-                            } label: {
-                                Text(title).font(.largeTitle.bold())
-                            }
-                            Text(song.artist).font(.headline)
-                            memoryButton(id: track.map { "track:" + $0.id } ?? song.id,
-                                         title: title, artist: song.artist)
-                        } else if let station {
-                            if let logo = station.coverLogoAssetName {
-                                Image(logo).resizable().scaledToFit()
-                                    .frame(maxWidth: 255, maxHeight: 220).accessibilityLabel(station.name)
-                            } else if station.coverAssetName != nil {
-                                Color.clear.frame(height: 1).accessibilityLabel(station.name)
-                            } else {
-                                StationCover(station: station, label: String(localized: "RADIO"))
-                                    .frame(maxWidth: 260)
-                            }
-                        }
-                    }
-                    .padding(24).frame(maxWidth: .infinity)
-                    .padding(.top, song == nil ? bounds.safeAreaInsets.top : 0)
-                    .frame(minHeight: min(440, bounds.size.height * 0.53) + (song == nil ? bounds.safeAreaInsets.top : 0))
-                    .multilineTextAlignment(.center)
-                    .background {
-                        if song == nil, let background = station?.coverAssetName {
-                            GeometryReader { hero in
-                                ZStack {
-                                    Image(background).resizable().scaledToFill()
-                                        .frame(width: hero.size.width, height: hero.size.height)
-                                        .blur(radius: station?.coverLogoAssetName == nil ? 44 : 0)
-                                    if station?.coverLogoAssetName == nil {
-                                        Image(background).resizable().scaledToFit()
-                                    }
-                                }
-                                .frame(width: hero.size.width, height: hero.size.height).clipped()
-                            }
-                                .mask(LinearGradient(stops: [.init(color: .black, location: 0.6),
-                                    .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-                                .clipped()
-                        }
-                    }
-                    .clipped().id(song?.id ?? station?.id)
-                    .transition(.opacity)
+                    recognitionHero(song: song, station: station, bounds: bounds)
                     if let station, song == nil {
                         stationLink(station, compact: true).padding(.horizontal, 24)
                     }
@@ -872,12 +1016,47 @@ struct ContentView: View {
                             WeeklyMixtapeScreen(weeks: weeks)
                         } label: {
                             HStack {
-                                Label("Your week on the radio", systemImage: "square.stack")
-                                    .font(.headline)
+                                Label {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Your week on the radio").font(.headline)
+                                        if let week = weeks.first {
+                                            Text(week.dateLabel).font(.caption).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                } icon: { Image(systemName: "square.stack") }
                                 Spacer()
                                 Image(systemName: "chevron.right").accessibilityHidden(true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 16))
+                        }
+                        .buttonStyle(CoverPressStyle())
+                        .padding(.horizontal, 24)
+                    }
+                    if let catalogue = store.catalogue {
+                        NavigationLink {
+                            SoloQuizView(catalogue: catalogue, daily: true)
+                                .onAppear { if isListening { stopListening() } }
+                        } label: {
+                            HStack {
+                                Label("Daily Challenge", systemImage: "calendar").font(.headline)
+                                Spacer()
+                                Image(systemName: "chevron.right").accessibilityHidden(true)
+                            }
+                            .padding(16)
+                            .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 16))
+                        }
+                        .padding(.horizontal, 24)
+                        NavigationLink {
+                            SoloQuizView(catalogue: catalogue)
+                                .onAppear { if isListening { stopListening() } }
+                        } label: {
+                            HStack {
+                                Label("Guess the Song", systemImage: "headphones").font(.headline)
+                                Spacer()
+                                Image(systemName: "chevron.right").accessibilityHidden(true)
+                            }
                             .padding(16)
                             .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 16))
                         }
@@ -918,23 +1097,14 @@ struct ContentView: View {
                     }
                 }.buttonStyle(.plain).padding(.bottom, 16)
             }
+            .scrollPosition($recognitionPosition)
             .ignoresSafeArea(edges: song == nil ? .top : [])
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 12) {
-                    if let status = micStatus {
-                        Text(status).font(.subheadline).multilineTextAlignment(.center)
-                    }
-                    Button(action: isListening ? stopListening : startListening) {
-                        Label(isListening ? String(localized: "Stop listening") : String(localized: "Collect this song"),
-                              systemImage: isListening ? "stop.fill" : "mic.fill")
-                            .font(.headline).frame(maxWidth: 340).padding(.vertical, 15)
-                            .foregroundStyle(.black).background(coverAccent, in: Capsule())
-                    }
-                    .buttonStyle(.plain).disabled(store.catalogue == nil && !isListening)
+                RecognitionControls(status: micStatus, listening: isListening,
+                                    result: collector.resultStatus, accent: coverAccent,
+                                    available: store.catalogue != nil) {
+                    if isListening { stopListening() } else { startListening() }
                 }
-                .padding(.horizontal, 24).padding(.vertical, 14)
-                .frame(maxWidth: .infinity)
-                .background(.ultraThinMaterial)
             }
             .foregroundStyle(.primary)
             .tint(coverAccent)
@@ -947,7 +1117,7 @@ struct ContentView: View {
                     stationTint.ignoresSafeArea()
                 }
             }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: song?.id)
+            .animation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.08), value: song?.id)
         }
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
@@ -966,6 +1136,8 @@ struct ContentView: View {
     }
     private let gridColumns = [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
 
+    @State private var stationsPosition = ScrollPosition(edge: .top)
+
     private var stationsView: some View {
         let query = stationSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         let stations = (store.catalogue?.stations ?? []).filter {
@@ -979,27 +1151,21 @@ struct ContentView: View {
                     ContentUnavailableView.search(text: query)
                         .frame(maxWidth: .infinity)
                 }
-                if !featured.isEmpty {
-                    VStack(alignment: .leading, spacing: 14) {
+                if query.isEmpty && !featured.isEmpty {
+                    FeaturedStations(stations: featured) {
                         printHeading(String(localized: "Featured radio"))
-                        ScrollView(.horizontal) {
-                            LazyHStack(alignment: .top, spacing: 16) {
-                                ForEach(featured) { station in
-                                    stationLink(station, poster: true)
-                                        .containerRelativeFrame(.horizontal) { width, _ in min(300, width * 0.82) }
-                                }
-                            }
-                            .scrollTargetLayout()
-                        }
-                        .scrollIndicators(.hidden)
-                        .scrollTargetBehavior(.viewAligned)
+                    } card: { station in
+                        stationLink(station, poster: true)
                     }
                 }
-                stationSection(String(localized: "Radio stations"), stations: radios.filter { $0.featuredStationURL == nil })
+                stationSection(String(localized: "Radio stations"),
+                               stations: query.isEmpty ? radios.filter { $0.featuredStationURL == nil } : radios)
                 stationSection(String(localized: "Albums"), stations: stations.filter { $0.kind == "album" })
                 stationSection(String(localized: "DJ playlists"), stations: stations.filter { $0.kind == "dj_playlist" })
             }.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 24)
         }
+        .scrollPosition($stationsPosition)
+        .onChange(of: query) { stationsPosition.scrollTo(edge: .top) }
         .modifier(CatalogueBackdrop(tint: RadioPrint.midnight))
         .searchable(text: $stationSearch, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: String(localized: "Search stations, albums, playlists"))
@@ -1018,7 +1184,8 @@ struct ContentView: View {
             if !stations.isEmpty {
                 VStack(alignment: .leading, spacing: 14) {
                     printHeading(title)
-                    LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 22) {
+                    LazyVGrid(columns: textSize.isAccessibilitySize ? [GridItem(.flexible())] : gridColumns,
+                              alignment: .leading, spacing: 22) {
                         ForEach(stations) { station in stationLink(station) }
                     }
                 }
@@ -1065,29 +1232,17 @@ struct ContentView: View {
         }
     }
 
+    @Namespace private var huntCard
+
     private func weeklyHuntCard(_ hunt: StationHunt) -> some View {
-        let count = hunt.tracks(in: store.huntProgress).count
-        let complete = count == StationHunt.goal
-        return NavigationLink {
+        NavigationLink {
             stationPage(hunt.station, tracks: stationTracks(hunt.station), label: String(localized: "RADIO"))
+                .coverTransition(id: hunt.station.id, in: huntCard)
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Label("Weekly station hunt", systemImage: complete ? "checkmark.circle.fill" : "radio")
-                        .font(.headline)
-                    Spacer()
-                    Image(systemName: "chevron.right").accessibilityHidden(true)
-                }
-                Text("Scan \(StationHunt.goal) different songs from \(hunt.station.name).")
-                ProgressView(value: Double(count), total: Double(StationHunt.goal)).tint(.accentColor)
-                    .accessibilityHidden(true)
-                Text(complete ? String(localized: "Hunt complete · New hunt next week") :
-                        String(localized: "\(count) of \(StationHunt.goal) collected · Resets next week"))
-                    .font(.caption)
-            }
-            .padding(16)
-            .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 16))
+            HuntSummary(hunt: hunt, ids: hunt.tracks(in: store.huntProgress))
+                .matchedTransitionSource(id: hunt.station.id, in: huntCard)
         }
+        .buttonStyle(CoverPressStyle())
         .accessibilityHint("Opens the station track list")
     }
 
@@ -1096,10 +1251,13 @@ struct ContentView: View {
         let eligible = tracks.filter { $0.artistCreditType == nil }
         let count = eligible.filter { store.collected.contains($0.id) }.count
         let songCount = eligible.count == 1 ? String(localized: "1 song") : String(localized: "\(eligible.count) songs")
-        let progress = count == 0 ? songCount : String(localized: "\(count) of \(eligible.count) discovered")
+        let progress = eligible.isEmpty ? String(localized: "Talk radio") :
+            (count == 0 ? songCount : String(localized: "\(count) of \(eligible.count) discovered"))
         let label = station.kind == "album" ? String(localized: "ALBUM") : (station.kind == "dj_playlist" ? String(localized: "DJ PLAYLIST") : String(localized: "RADIO"))
         return NavigationLink {
             stationPage(station, tracks: tracks, label: label)
+                .coverTransition(id: compact ? nil : station.id,
+                                 in: stationCovers)
         } label: {
             if poster, let art = station.coverAssetName, let logo = station.coverLogoAssetName {
                 VStack(alignment: .leading, spacing: 0) {
@@ -1109,10 +1267,12 @@ struct ContentView: View {
                         .overlay {
                             Image(logo).resizable().scaledToFit().padding(32)
                         }
+                        .accessibilityHidden(true)
+                        .matchedTransitionSource(id: station.id, in: stationCovers)
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(station.name).font(.headline.weight(.heavy))
-                            Text(progress).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            stationProgress(progress, count: count, total: eligible.count)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").accessibilityHidden(true)
@@ -1134,14 +1294,34 @@ struct ContentView: View {
             } else {
                 VStack(alignment: .leading, spacing: 7) {
                     StationCover(station: station, label: label)
-                    Text(station.name).font(.subheadline.weight(.semibold)).lineLimit(2)
+                        .matchedTransitionSource(id: station.id, in: stationCovers)
+                    Text(station.name).font(.subheadline.weight(.semibold)).lineLimit(textSize.isAccessibilitySize ? nil : 2)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(eligible.isEmpty ? String(localized: "Talk radio") : progress)
-                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    stationProgress(progress, count: count, total: eligible.count)
                 }
             }
-        }.buttonStyle(.plain)
+        }
+        .multilineTextAlignment(.leading)
+        .buttonStyle(CoverPressStyle())
     }
+
+    private func stationProgress(_ text: String, count: Int, total: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) {
+                if total > 0 && count == total {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint).accessibilityHidden(true)
+                }
+                Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.caption.monospacedDigit())
+            if count > 0 {
+                ProgressView(value: Double(count), total: Double(total))
+                    .tint(.accentColor).accessibilityHidden(true)
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: count)
+            }
+        }
+    }
+
     private var collectionView: some View {
         let songs = store.collectionSongs
         let count = songs.count
@@ -1186,7 +1366,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(CoverPressStyle())
                 if count > 0, selectedTab == .collection, collectionPath.isEmpty, query.isEmpty,
                    !spotlightTipSeen || showingSpotlightTip {
                     VStack(alignment: .leading, spacing: 8) {
@@ -1220,15 +1400,16 @@ struct ContentView: View {
                     ContentUnavailableView.search(text: query)
                         .frame(maxWidth: .infinity)
                 } else {
-                    LazyVGrid(columns: gridColumns, alignment: .leading, spacing: 22) {
+                    LazyVGrid(columns: textSize.isAccessibilitySize ? [GridItem(.flexible())] : gridColumns,
+                              alignment: .leading, spacing: 22) {
                         ForEach(matches) { song in
-                            NavigationLink(value: song.id) {
-                                songCard(title: song.title, artist: song.artist,
+                            NavigationLink(value: CollectionRoute(id: song.id, fromGrid: true)) {
+                                songCard(id: song.id, title: song.title, artist: song.artist,
                                          seed: song.track?.id ?? song.discovery?.id ?? song.id,
                                          artwork: song.discovery?.artworkURL)
                             }
                         }
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(CoverPressStyle())
                 }
             }.padding(.horizontal, 20).padding(.bottom, 24)
         }
@@ -1237,12 +1418,17 @@ struct ContentView: View {
                     prompt: String(localized: "Search by title, artist, or station"))
         .scrollDismissesKeyboard(.interactively)
     }
-    private func songCard(title: String, artist: String, seed: String, artwork: URL?) -> some View {
+    private func songCard(id: String, title: String, artist: String, seed: String, artwork: URL?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             RecordCover(title: title, subtitle: artist, seed: seed, artworkURL: artwork)
-            Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
-            Text(artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                .matchedTransitionSource(id: id, in: collectionCovers)
+            Text(title).font(.subheadline.weight(.semibold)).lineLimit(textSize.isAccessibilitySize ? nil : 2)
+            Text(artist).font(.caption).foregroundStyle(.secondary).lineLimit(textSize.isAccessibilitySize ? nil : 2)
         }
+        .multilineTextAlignment(.leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Open \(title) by \(artist)")
     }
     private func appleMusicSearch(title: String, artist: String) -> URL? {
         var components = URLComponents(string: "https://music.apple.com/search")
@@ -1405,22 +1591,26 @@ struct ContentView: View {
             diarySong = DiarySong(id: id, title: title, artist: artist)
         } label: {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Radio diary")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(coverAccent)
-                Text("I heard this when…")
-                    .font(.title3.weight(.semibold))
+                HStack {
+                    Label("Radio diary", systemImage: "book.closed")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "square.and.pencil").accessibilityHidden(true)
+                }
+                .foregroundStyle(coverAccent)
                 if let memory {
-                    if let data = diary.screenshotData(for: memory), let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFit()
+                    if let url = diary.screenshotURL(for: memory) {
+                        ScrapbookScreenshot(url: url, cropped: false)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .accessibilityLabel("Attached screenshot")
                     }
-                    Text(memory.text)
-                        .font(.body)
-                        .lineSpacing(5)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if !memory.text.isEmpty {
+                        Text(verbatim: memory.text)
+                            .font(.body.italic()).lineSpacing(5)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(memory.createdAt, style: .date).font(.caption).foregroundStyle(.secondary)
                 } else {
+                    Text("I heard this when…").font(.title3.weight(.semibold))
                     Text("Save a moment from this song.")
                         .font(.body).foregroundStyle(.secondary)
                 }
@@ -1430,7 +1620,8 @@ struct ContentView: View {
             .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
             .contentShape(RoundedRectangle(cornerRadius: 24))
         }
-        .buttonStyle(.plain)
+        .multilineTextAlignment(.leading)
+        .buttonStyle(CoverPressStyle())
         .accessibilityHint(memory == nil ? String(localized: "Add a memory") : String(localized: "Edit memory"))
     }
 
@@ -1513,6 +1704,205 @@ struct ContentView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
     }
     private func coverBackdrop(colors: [Color], artwork: URL?, fallback: String?) -> some View {
+        CoverBackdrop(colors: colors, artwork: artwork, fallback: fallback)
+    }
+    private func songHero(title: String, artist: String, seed: String, artwork: URL?,
+                          track: Track?, foundSongID: String?) -> some View {
+        VStack(spacing: 12) {
+            Text("DISCOVERED")
+                .font(.caption2.bold()).tracking(1.5)
+                .padding(.horizontal, 11).padding(.vertical, 6)
+                .background(.black.opacity(0.4), in: Capsule())
+            Text(title).font(.largeTitle.bold())
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Text(artist).font(.headline).foregroundStyle(.white.opacity(0.8))
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            stationCredit(for: track)
+            PreviewControl(title: title, artist: artist) { imageURL in
+                store.updateArtwork(imageURL, track: track, foundSongID: foundSongID)
+            }.padding(.top, 5)
+        }
+        .foregroundStyle(.white).padding(.horizontal, 24).padding(.bottom, 25)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 150)
+        .frame(minHeight: 540, alignment: .bottom)
+        .background {
+            GeometryReader { proxy in
+                // Fade the entire visual layer, including its tint and shading,
+                // into the same blurred page backdrop. Keep controls outside the mask.
+                ZStack {
+                    LinearGradient(colors: RecordCover.palette(for: seed),
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    RecordPattern()
+                        .frame(height: min(proxy.size.width, 360))
+                        .frame(maxHeight: .infinity, alignment: .top)
+                    if let artwork {
+                        AsyncImage(url: artwork) { phase in
+                            if let image = phase.image {
+                                ZStack {
+                                    image.resizable().scaledToFill()
+                                        .frame(width: proxy.size.width, height: proxy.size.height)
+                                        .clipped()
+                                    image.resizable().scaledToFill()
+                                        .frame(width: proxy.size.width, height: proxy.size.height)
+                                        .blur(radius: 38, opaque: true)
+                                        .mask {
+                                            LinearGradient(stops: [
+                                                .init(color: .clear, location: 0.24),
+                                                .init(color: .black.opacity(0.25), location: 0.42),
+                                                .init(color: .black.opacity(0.70), location: 0.65),
+                                                .init(color: .black, location: 0.86)
+                                            ], startPoint: .top, endPoint: .bottom)
+                                        }
+                                }
+                                .frame(width: proxy.size.width, height: proxy.size.height)
+                                .clipped()
+                            }
+                        }
+                    }
+                    LinearGradient(stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .clear, location: 0.32),
+                        .init(color: .black.opacity(0.36), location: 0.62),
+                        .init(color: .black.opacity(0.48), location: 1)
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .clipped()
+                .mask {
+                    LinearGradient(stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.56),
+                        .init(color: .black.opacity(0.88), location: 0.70),
+                        .init(color: .black.opacity(0.45), location: 0.86),
+                        .init(color: .clear, location: 1)
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+            }
+        }
+    }
+    private func startListening() {
+        Task { await collector.collect(inBackground: false) }
+    }
+
+    private func stopListening() {
+        collector.stop()
+    }
+
+}
+
+#Preview { ContentView() }
+
+
+private struct RecognitionControls: View {
+    let status: String?
+    let listening: Bool
+    let result: SongCollector.ResultStatus?
+    let accent: Color
+    let available: Bool
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if let status {
+                HStack(spacing: 8) {
+                    if listening {
+                        Image(systemName: "waveform")
+                            .symbolEffect(.variableColor.iterative, options: .repeating, isActive: !reduceMotion)
+                            .foregroundStyle(accent).accessibilityHidden(true)
+                    } else if let result {
+                        Image(systemName: result == .saved ? "checkmark.circle.fill" : "checkmark.circle")
+                            .foregroundStyle(accent).accessibilityHidden(true)
+                    }
+                    Text(status).font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+                }
+                .transition(.opacity)
+            }
+            Button(action: action) {
+                Label(listening ? String(localized: "Stop listening") : String(localized: "Collect this song"),
+                      systemImage: listening ? "stop.fill" : "mic.fill")
+                    .font(.headline).multilineTextAlignment(.center)
+                    .padding(.horizontal, 18).frame(maxWidth: 340).padding(.vertical, 15)
+                    .foregroundStyle(.black).background(accent, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(CoverPressStyle())
+            .disabled(!available && !listening)
+            .opacity(available || listening ? 1 : 0.55)
+        }
+        .padding(.horizontal, 24).padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .background {
+            if reduceTransparency || contrast == .increased {
+                Color.black.ignoresSafeArea(edges: .bottom)
+            } else {
+                Rectangle().fill(.regularMaterial).ignoresSafeArea(edges: .bottom)
+            }
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.22), value: status)
+    }
+}
+
+extension View {
+    func coverTransition(id: String?, in namespace: Namespace.ID) -> some View {
+        modifier(CoverZoom(id: id, namespace: namespace))
+    }
+}
+
+private struct CoverZoom: ViewModifier {
+    let id: String?
+    let namespace: Namespace.ID
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if let id, !reduceMotion {
+            content.navigationTransition(.zoom(sourceID: id, in: namespace))
+        } else {
+            content
+        }
+    }
+}
+
+struct CoverPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .animation(reduceMotion || configuration.isPressed ? nil : .spring(duration: 0.24, bounce: 0),
+                       value: configuration.isPressed)
+    }
+}
+
+private struct ListeningButtonStyle: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if reduceTransparency || contrast == .increased {
+            content.background(.black, in: Capsule())
+                .overlay(Capsule().strokeBorder(.white.opacity(0.65)))
+        } else if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
+            content.glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            content.background(.ultraThinMaterial, in: Capsule())
+        }
+    }
+}
+
+
+struct CoverBackdrop: View {
+    @Environment(\.colorScheme) private var scheme
+    let colors: [Color]
+    let artwork: URL?
+    let fallback: String?
+
+    var body: some View {
         GeometryReader { bounds in
             ZStack {
                 LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
@@ -1539,104 +1929,5 @@ struct ContentView: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
-    }
-    private func songHero(title: String, artist: String, seed: String, artwork: URL?,
-                          track: Track?, foundSongID: String?) -> some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .bottom) {
-                // Fade the entire visual layer, including its tint and shading,
-                // into the same blurred page backdrop. Keep controls outside the mask.
-                ZStack {
-                    LinearGradient(colors: RecordCover.palette(for: seed),
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                    if let artwork {
-                        AsyncImage(url: artwork) { phase in
-                            if let image = phase.image {
-                                ZStack {
-                                    image.resizable().scaledToFill()
-                                        .frame(width: proxy.size.width, height: proxy.size.height)
-                                        .clipped()
-                                    image.resizable().scaledToFill()
-                                        .frame(width: proxy.size.width, height: proxy.size.height)
-                                        .blur(radius: 38, opaque: true)
-                                        .mask {
-                                            LinearGradient(stops: [
-                                                .init(color: .clear, location: 0.24),
-                                                .init(color: .black.opacity(0.25), location: 0.42),
-                                                .init(color: .black.opacity(0.70), location: 0.65),
-                                                .init(color: .black, location: 0.86)
-                                            ], startPoint: .top, endPoint: .bottom)
-                                        }
-                                }
-                                .frame(width: proxy.size.width, height: proxy.size.height)
-                                .clipped()
-                            }
-                        }
-                    } else {
-                        Image(systemName: "music.note")
-                            .font(.system(size: 110, weight: .light))
-                            .foregroundStyle(.white.opacity(0.25))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                    LinearGradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .clear, location: 0.32),
-                        .init(color: .black.opacity(0.36), location: 0.62),
-                        .init(color: .black.opacity(0.48), location: 1)
-                    ], startPoint: .top, endPoint: .bottom)
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height)
-                .clipped()
-                .mask {
-                    LinearGradient(stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.56),
-                        .init(color: .black.opacity(0.88), location: 0.70),
-                        .init(color: .black.opacity(0.45), location: 0.86),
-                        .init(color: .clear, location: 1)
-                    ], startPoint: .top, endPoint: .bottom)
-                }
-                VStack(spacing: 12) {
-                    Text("DISCOVERED")
-                        .font(.caption2.bold()).tracking(1.5)
-                        .padding(.horizontal, 11).padding(.vertical, 6)
-                        .background(.black.opacity(0.4), in: Capsule())
-                    Text(title).font(.system(size: 36, weight: .bold))
-                        .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7)
-                    Text(artist).font(.headline).foregroundStyle(.white.opacity(0.8))
-                        .multilineTextAlignment(.center).lineLimit(2)
-                    stationCredit(for: track)
-                    PreviewControl(title: title, artist: artist) { imageURL in
-                        store.updateArtwork(imageURL, track: track, foundSongID: foundSongID)
-                    }.padding(.top, 5)
-                }
-                .foregroundStyle(.white).padding(.horizontal, 24).padding(.bottom, 25)
-                .frame(maxWidth: .infinity)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .clipped()
-        }
-        .frame(height: 540)
-    }
-    private func startListening() {
-        Task { await collector.collect(inBackground: false) }
-    }
-
-    private func stopListening() {
-        collector.stop()
-    }
-
-}
-
-#Preview { ContentView() }
-
-
-private struct ListeningButtonStyle: ViewModifier {
-    @ViewBuilder func body(content: Content) -> some View {
-        if #available(iOS 26.0, macOS 26.0, visionOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: Capsule())
-        } else {
-            content.background(.ultraThinMaterial, in: Capsule())
-        }
     }
 }

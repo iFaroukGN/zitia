@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 struct MemoryComposer: View {
     let title: String
     let artist: String
+    let coverSeed: String
+    let artworkURL: URL?
     let save: (String, Data?) throws -> Void
     private let initialScreenshot: Data?
     private let initialText: String
@@ -18,10 +20,32 @@ struct MemoryComposer: View {
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var importingPhoto = false
     @State private var photoFailed = false
+    @State private var confirmDiscard = false
+    @State private var confirmDelete = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(title: String, artist: String, initialText: String, initialScreenshot: Data? = nil, save: @escaping (String, Data?) throws -> Void) {
+    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var hasChanges: Bool {
+        trimmed != initialText.trimmingCharacters(in: .whitespacesAndNewlines) || screenshot != initialScreenshot
+    }
+
+    private func commit() {
+        guard !saved, !importingPhoto, hasChanges else { return }
+        do {
+            try save(text, screenshot)
+            saved = true
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            dismiss()
+        } catch {
+            saveFailed = true
+        }
+    }
+
+    init(title: String, artist: String, coverSeed: String, artworkURL: URL?, initialText: String, initialScreenshot: Data? = nil, save: @escaping (String, Data?) throws -> Void) {
         self.title = title
         self.artist = artist
+        self.coverSeed = coverSeed
+        self.artworkURL = artworkURL
         self.save = save
         self.initialText = initialText
         self.initialScreenshot = initialScreenshot
@@ -33,9 +57,13 @@ struct MemoryComposer: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(title).font(.headline)
-                        Text(artist).font(.subheadline).foregroundStyle(.secondary)
+                    HStack(spacing: 14) {
+                        RecordCover(title: title, subtitle: artist, seed: coverSeed, artworkURL: artworkURL)
+                            .frame(width: 56, height: 56)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(title).font(.headline)
+                            Text(artist).font(.subheadline).foregroundStyle(.secondary)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 16) {
                         Text("I heard this when…")
@@ -50,6 +78,13 @@ struct MemoryComposer: View {
                     .padding(22)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 24))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 24)
+                            .strokeBorder(Color.accentColor.opacity(focused ? 0.65 : 0), lineWidth: 1.5)
+                            .allowsHitTesting(false)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { focused = true }
                     VStack(alignment: .leading, spacing: 12) {
                         if let screenshot, let image = UIImage(data: screenshot) {
                             Image(uiImage: image).resizable().scaledToFit()
@@ -73,6 +108,7 @@ struct MemoryComposer: View {
                         Text("Choose a gameplay screenshot from Photos. It stays on this device until you share it.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.24), value: screenshot != nil)
                     if !initialText.isEmpty || initialScreenshot != nil {
                         Text("Clear the text and remove the screenshot, then save to delete this memory.")
                             .font(.footnote).foregroundStyle(.secondary)
@@ -108,20 +144,25 @@ struct MemoryComposer: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        if hasChanges || importingPhoto { confirmDiscard = true }
+                        else { dismiss() }
+                    }
+                    .confirmationDialog("Discard changes?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                        Button("Discard changes", role: .destructive) { dismiss() }
+                        Button("Cancel", role: .cancel) {}
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        guard !saved else { return }
-                        do {
-                            try save(text, screenshot)
-                            saved = true
-                            dismiss()
-                        } catch {
-                            saveFailed = true
-                        }
+                        if trimmed.isEmpty && screenshot == nil { confirmDelete = true }
+                        else { commit() }
                     }
-                    .disabled(saved || importingPhoto || (text.trimmingCharacters(in: .whitespacesAndNewlines) == initialText.trimmingCharacters(in: .whitespacesAndNewlines) && screenshot == initialScreenshot))
+                    .disabled(saved || importingPhoto || !hasChanges)
+                    .confirmationDialog("Delete this memory?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                        Button("Delete memory", role: .destructive) { commit() }
+                        Button("Cancel", role: .cancel) {}
+                    }
                 }
             }
             .alert("Couldn’t save this memory", isPresented: $saveFailed) {
@@ -130,6 +171,7 @@ struct MemoryComposer: View {
                 Text("Your memory and screenshot are still here. Try saving again.")
             }
         }
+        .interactiveDismissDisabled(hasChanges || importingPhoto)
     }
 }
 

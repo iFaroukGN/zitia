@@ -98,13 +98,14 @@ localized. Song/artist/station names and diary text are not translated.
 
 The localized onboarding shows these example Siri phrases:
 
-| Language | Collect | Play |
-| --- | --- | --- |
-| French | Collecte ce morceau dans ZiTiA | Joue ma dernière découverte dans ZiTiA |
-| Spanish | Recopila esta canción en ZiTiA | Reproduce mi último descubrimiento en ZiTiA |
-| Brazilian Portuguese | Colete esta música no ZiTiA | Toque minha última descoberta no ZiTiA |
-| German | Sammle diesen Song in ZiTiA | Spiele meine letzte Entdeckung in ZiTiA |
-| Italian | Raccogli questo brano in ZiTiA | Riproduci la mia ultima scoperta in ZiTiA |
+| Language | Collect | Play | Stop |
+| --- | --- | --- | --- |
+| English | Collect this song in ZiTiA | Play my last discovery in ZiTiA | Stop the preview in ZiTiA |
+| French | Collecte ce morceau dans ZiTiA | Joue ma dernière découverte dans ZiTiA | Arrête l’extrait dans ZiTiA |
+| Spanish | Recopila esta canción en ZiTiA | Reproduce mi último descubrimiento en ZiTiA | Detén el fragmento en ZiTiA |
+| Brazilian Portuguese | Colete esta música no ZiTiA | Toque minha última descoberta no ZiTiA | Pare a prévia no ZiTiA |
+| German | Sammle diesen Song in ZiTiA | Spiele meine letzte Entdeckung in ZiTiA | Stoppe die Hörprobe in ZiTiA |
+| Italian | Raccogli questo brano in ZiTiA | Riproduci la mia ultima scoperta in ZiTiA | Interrompi l’anteprima in ZiTiA |
 
 Siri's configured language should match the phrase being tested. The build
 generates Siri phrase resources for each language; voice invocation still needs

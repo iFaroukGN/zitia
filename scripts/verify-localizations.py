@@ -54,6 +54,20 @@ def main():
                         assert placeholders(unit["value"]) == placeholders(source), (key, language, "format mismatch")
                         assert unit["value"].count("**") % 2 == 0, (key, language, "unbalanced Markdown")
 
+    # The examples shown in Quick actions must be phrases Siri actually registers.
+    examples = json.loads((ROOT / "Localization/Localizable.xcstrings").read_text())["strings"]
+    shortcuts = json.loads((ROOT / "ZiTiA/AppShortcuts.xcstrings").read_text())["strings"]
+    for action in ("Collect this song in", "Play my last discovery in", "Stop the preview in"):
+        example = examples[f"“Siri, {action.lower()} ZiTiA”"]["localizations"]
+        phrases = shortcuts[action + " ${applicationName}"]["localizations"]
+        for language in LANGUAGES:
+            spoken = example[language]["stringUnit"]["value"].strip('“”„«» ')
+            registered = phrases[language]["stringSet"]["values"]
+            allowed = {"siri, " + phrase.replace("${applicationName}", "ZiTiA").casefold()
+                       for phrase in registered}
+            assert spoken.casefold() in allowed, (language, spoken, "unregistered Siri example")
+    print("PASS: all three Siri examples match registered phrases in six languages")
+
     if args.derived_data:
         extracted = 0
         for path in (args.derived_data / "Build/Intermediates.noindex").rglob("*.stringsdata"):

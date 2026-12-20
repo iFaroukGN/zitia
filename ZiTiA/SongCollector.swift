@@ -9,6 +9,8 @@ import ShazamKit
 @MainActor
 final class SongCollector: ObservableObject {
     static let shared = SongCollector()
+    enum ResultStatus { case saved, duplicate }
+    @Published private(set) var resultStatus: ResultStatus?
     @Published private(set) var isListening = false
     @Published private(set) var message: String?
     @Published private(set) var savedSongID: String?
@@ -32,6 +34,8 @@ final class SongCollector: ObservableObject {
         if let operation { return await operation.value }
         LastDiscoveryPlayer.shared.stop()
         NotificationCenter.default.post(name: .stopForegroundSongPreview, object: nil)
+        message = nil
+        resultStatus = nil
         isListening = true
         allowsBackground = inBackground
         savedSongID = nil
@@ -137,6 +141,7 @@ final class SongCollector: ObservableObject {
                 return String(localized: "Song details unavailable. Try again.")
             }
             if let track { store.collected.insert(track.id) }
+            if !inBackground { resultStatus = saved.isNew ? .saved : .duplicate }
             savedSongID = saved.id
             earnedReview = saved.completedHunt || (saved.isNew && AppReview.hasCollectionMilestone(store.foundSongs))
             if let track, item.artworkURL == nil, MusicAuthorization.currentStatus == .authorized,
