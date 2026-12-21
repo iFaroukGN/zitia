@@ -20,14 +20,242 @@ final class SongCollector: ObservableObject {
     private let store = CollectionStore.shared
     private var operation: Task<String, Never>?
     private var operationID: UUID?
-    private var session: SHManagedSession?
     private var activity: Activity<CollectionActivityAttributes>?
     private var activityMonitor: Task<Void, Never>?
-    private var timeout: Task<Void, Never>?
     private var cancellationMessage = String(localized: "Listening stopped.")
     private var earnedReview = false
 
     private init() {}
+
+    // AVAudioEngine calls the tap on its audio thread. Serialize access to the
+    // generator and seal it before reading the signature on the main actor.
+    nonisolated private final class SignatureCapture: @unchecked Sendable {
+        private let lock = NSLock()
+        private let generator = SHSignatureGenerator()
+        private var finished = false
+        private var failure: Error?
+
+        nonisolated func receive(_ buffer: AVAudioPCMBuffer, _ time: AVAudioTime) {
+            lock.lock()
+            defer { lock.unlock() }
+            guard !finished, failure == nil else { return }
+            do { try generator.append(buffer, at: time) } catch { failure = error }
+        }
+
+        func finish() throws -> SHSignature {
+            lock.lock()
+            defer { lock.unlock() }
+            finished = true
+            if let failure { throw failure }
+            return generator.signature()
+        }
+    }
+
+    private func sampleMicrophone(inBackground: Bool = false) async throws -> SHSignature {
+        await PreviewAudioSession.waitForTransitions()
+        try Task.checkCancellation()
+        let audio = AVAudioSession.sharedInstance()
+        let old = (audio.category, audio.mode, audio.categoryOptions)
+        if inBackground {
+            // Spotlight and Siri can start a scan while another app owns playback.
+            try audio.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers, .defaultToSpeaker])
+        } else {
+            try audio.setCategory(.record, mode: .measurement)
+        }
+        var activated = false
+        defer {
+            if activated { try? audio.setActive(false, options: .notifyOthersOnDeactivation) }
+            try? audio.setCategory(old.0, mode: old.1, options: old.2)
+        }
+        do {
+            try audio.setActive(true)
+            activated = true
+            #if DEBUG
+            print("[ZiTiA audio] activated background=\(inBackground)")
+            #endif
+        } catch {
+            #if DEBUG
+            let code = error as NSError
+            print("[ZiTiA audio] activation failed background=\(inBackground) \(code.domain) \(code.code)")
+            #endif
+            throw error
+        }
+        let engine = AVAudioEngine()
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.channelCount > 0, format.sampleRate > 0 else { throw CocoaError(.featureUnsupported) }
+        let capture = SignatureCapture()
+        #if DEBUG
+        print("[ZiTiA audio] input=\(audio.currentRoute.inputs.map { $0.portType.rawValue }) rate=\(format.sampleRate)")
+        #endif
+        input.installTap(onBus: 0, bufferSize: 4096, format: format, block: capture.receive)
+        defer {
+            engine.stop()
+            input.removeTap(onBus: 0)
+        }
+        try engine.start()
+        try await Task.sleep(for: .seconds(8))
+        try Task.checkCancellation()
+        return try capture.finish()
+    }
+
+
+    // A cancelled reader can leave immediately even if the catalog request
+    // is still in flight. Late replies cannot reach a subsequent scan.
+    private func identify(_ signature: SHSignature) async throws -> SHSession.Result {
+        try Task.checkCancellation()
+        let (responses, sink) = AsyncStream<SHSession.Result>.makeStream()
+        let request = Task {
+            guard !Task.isCancelled else { return }
+            let session = SHSession()
+            let result = await session.result(from: signature)
+            sink.yield(result)
+            sink.finish()
+        }
+        defer {
+            sink.finish()
+            request.cancel()
+        }
+        for await response in responses {
+            try Task.checkCancellation()
+            return response
+        }
+        throw CancellationError()
+    }
+
+
+    #if DEBUG
+    @Published private(set) var stressTask: Task<Void, Never>?
+    @Published private(set) var stressStatus = ""
+    private enum ScanOutcome { case pending, stopped, match, missed, failed }
+    private var scanOutcome = ScanOutcome.pending
+
+    private var stressPaused = false
+    private var stressResume: AsyncStream<Void>.Continuation?
+    private var interruptedScan = false
+
+    func setStressPaused(_ paused: Bool) {
+        guard stressTask != nil, paused != stressPaused else { return }
+        stressPaused = paused
+        if paused && probing { stopStressTest(); return }
+        if paused {
+            traceScan("Paused while Collect is offscreen")
+            if !allowsBackground, operation != nil {
+                interruptedScan = true
+                stop()
+            }
+        } else {
+            traceScan("Resuming on Collect")
+            stressResume?.finish()
+        }
+    }
+
+    private func traceScan(_ event: String) {
+        guard stressTask != nil else { return }
+        print("[ZiTiA stress] \(Date.now) \(event)")
+    }
+
+    private var probing = false
+    func probeRecognition() {
+        guard operation == nil, stressTask == nil else { return }
+        probing = true
+        stressTask = Task {
+            defer {
+                probing = false
+                print("[Probe] \(stressStatus)")
+                stressTask = nil
+                stressPaused = false
+            }
+            guard await AVAudioApplication.requestRecordPermission() else {
+                stressStatus = "Microphone permission required"
+                return
+            }
+            do {
+                try Task.checkCancellation()
+                stressStatus = "Checking microphone · 8s"
+                let signature = try await sampleMicrophone()
+                print("[Probe] signature seconds=\(signature.duration)")
+                try Task.checkCancellation()
+                stressStatus = "Checking Shazam catalog…"
+                switch try await identify(signature) {
+                case .match: stressStatus = "Probe matched"
+                case .noMatch: stressStatus = "Probe found no match"
+                case .error(let error, _): throw error
+                @unknown default: stressStatus = "Unknown response"
+                }
+            } catch {
+                let code = error as NSError
+                stressStatus = "Probe: \(code.domain) \(code.code) · \(code.localizedDescription)"
+                if let cause = code.userInfo[NSUnderlyingErrorKey] as? NSError {
+                    print("[Probe] cause=\(cause.domain) \(cause.code) \(cause.localizedDescription)")
+                }
+            }
+        }
+    }
+
+    private var fullRecognition = false
+
+    func startStressTest(fullRecognition: Bool = false) {
+        guard stressTask == nil, operation == nil else { return }
+        self.fullRecognition = fullRecognition
+        let total = fullRecognition ? 20 : 100
+        stressStatus = "Checking microphone…"
+        stressTask = Task {
+            defer {
+                traceScan(stressStatus)
+                stressPaused = false
+                stressResume = nil
+                stressTask = nil
+            }
+            guard await AVAudioApplication.requestRecordPermission() else {
+                stressStatus = "Microphone permission required"
+                return
+            }
+            var completed = 0, matches = 0, misses = 0, stops = 0, errors = 0
+            func summary() -> String {
+                let counts = "\(completed)/\(total) · \(matches) matched · \(misses) missed"
+                return fullRecognition ? counts + " · \(stops) timed out · \(errors) errors" : counts + " · \(stops) cancelled"
+            }
+            while completed < total && !Task.isCancelled {
+                if stressPaused {
+                    stressStatus = "Paused · " + summary()
+                    let (events, resume) = AsyncStream<Void>.makeStream()
+                    stressResume = resume
+                    for await _ in events {}
+                    stressResume = nil
+                    continue
+                }
+                guard operation == nil else { break }
+                interruptedScan = false
+                stressStatus = "Scanning · " + summary()
+                scanOutcome = .pending
+                traceScan("Starting cycle \(completed + 1)")
+                let response = await collect(inBackground: false)
+                if Task.isCancelled { break }
+                if interruptedScan { continue }
+                switch scanOutcome {
+                case .match: matches += 1
+                case .missed: misses += 1
+                case .stopped: stops += 1
+                case .failed where fullRecognition:
+                    errors += 1
+                    traceScan(response)
+                case .failed, .pending:
+                    stressStatus = "Failed at cycle \(completed + 1) · " + response
+                    return
+                }
+                completed += 1
+                print("[ZiTiA stress] " + summary())
+                await Task.yield()
+            }
+            stressStatus = (completed == total ? "Done · " : "Stopped · ") + summary()
+        }
+    }
+
+    func stopStressTest() {
+        stressTask?.cancel()
+    }
+    #endif
 
     @discardableResult
     func collect(inBackground: Bool) async -> String {
@@ -47,10 +275,6 @@ final class SongCollector: ObservableObject {
         operationID = id
         let task = Task {
             let result = await recognize(inBackground: inBackground)
-            session?.cancel()
-            session = nil
-            timeout?.cancel()
-            timeout = nil
             activityMonitor?.cancel()
             activityMonitor = nil
             if let activity {
@@ -121,15 +345,82 @@ final class SongCollector: ObservableObject {
         }
         guard !Task.isCancelled else { return cancellationMessage }
         message = String(localized: "Listening… Hold your phone near the music.")
-        let current = SHManagedSession()
-        session = current
-        timeout = Task {
+        let scanID = operationID
+        #if DEBUG
+        let testing = stressTask != nil && !inBackground && !stressPaused
+        #endif
+        let timeout = Task {
             do { try await Task.sleep(for: .seconds(30)) } catch { return }
+            guard !Task.isCancelled, operationID == scanID else { return }
+            #if DEBUG
+            if testing && fullRecognition {
+                scanOutcome = .stopped
+                traceScan("30-second timeout")
+            }
+            #endif
             stop(reason: String(localized: "No song found. Try again with the music a little louder."))
         }
-        let result = await current.result()
+        defer { timeout.cancel() }
+        #if DEBUG
+        let interrupt = Task {
+            guard testing, !fullRecognition else { return }
+            let delay = Int.random(in: 0..<4) == 0 ? Int.random(in: 5000...9000) : Int.random(in: 50...2500)
+            traceScan("Scheduled stop in \(delay) ms")
+            do { try await Task.sleep(for: .milliseconds(delay)) } catch { return }
+            guard !Task.isCancelled, operationID == scanID else { return }
+            scanOutcome = .stopped
+            stop()
+        }
+        let watchdog = Task {
+            guard testing else { return }
+            do { try await Task.sleep(for: .seconds(fullRecognition ? 35 : 15)) } catch { return }
+            guard !Task.isCancelled else { return }
+            let state = operation?.isCancelled == true ? "after cancellation" : "before cancellation"
+            stressStatus = "Still awaiting Shazam \(state) · " + stressStatus
+            traceScan(stressStatus)
+        }
+        defer {
+            interrupt.cancel()
+            watchdog.cancel()
+        }
+        traceScan("Capturing microphone signature")
+        #endif
+        let result: SHSession.Result
+        do {
+            let signature = try await sampleMicrophone(inBackground: inBackground)
+            #if DEBUG
+            traceScan("Querying catalog, signature seconds=\(signature.duration)")
+            #endif
+            result = try await identify(signature)
+        } catch {
+            if Task.isCancelled { return cancellationMessage }
+            #if DEBUG
+            if testing { scanOutcome = .failed }
+            traceScan("Capture or lookup error: \(error)")
+            #endif
+            return String(localized: "Couldn't identify the song: \(error.localizedDescription)")
+        }
         guard !Task.isCancelled else { return cancellationMessage }
-        current.cancel()
+        #if DEBUG
+        switch result {
+        case .match: print("[ZiTiA audio] matched")
+        case .noMatch(let signature): print("[ZiTiA audio] no match, signature seconds=\(signature.duration)")
+        case .error(let error, let signature):
+            let code = error as NSError
+            let underlying = code.userInfo[NSUnderlyingErrorKey] as? NSError
+            print("[ZiTiA audio] error=\(code.domain) \(code.code) underlying=\(underlying?.domain ?? "-") \(underlying?.code ?? 0) signature seconds=\(signature.duration) cancelled=\(Task.isCancelled)")
+        @unknown default: break
+        }
+        if testing {
+            switch result {
+            case .match:
+                scanOutcome = .match
+                return "Test match"
+            case .noMatch: scanOutcome = .missed
+            default: scanOutcome = .failed
+            }
+        }
+        #endif
         switch result {
         case .match(let match):
             guard let item = match.mediaItems.first else {
@@ -166,10 +457,12 @@ final class SongCollector: ObservableObject {
     }
 
     func stop(reason: String = String(localized: "Listening stopped.")) {
-        guard operation != nil else { return }
+        guard let operation, !operation.isCancelled else { return }
         cancellationMessage = reason
-        operation?.cancel()
-        session?.cancel()
+        #if DEBUG
+        traceScan("Cancelling scan")
+        #endif
+        operation.cancel()
     }
 
     func clearMessage() { message = nil }

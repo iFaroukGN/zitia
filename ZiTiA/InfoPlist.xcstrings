@@ -91,37 +91,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZiTiA nutzt Apple Music, um Hörproben der Songs in deiner Sammlung zu finden."
+            "value" : "ZiTiA nutzt Apple Music für Hörproben und die Wiedergabe ganzer Songs im Radio."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZiTiA uses Apple Music to find previews of songs in your collection."
+            "value" : "ZiTiA uses Apple Music for previews and full songs on the radio dial."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZiTiA utiliza Apple Music para encontrar fragmentos de las canciones de tu colección."
+            "value" : "ZiTiA usa Apple Music para reproducir fragmentos y canciones completas en la radio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZiTiA utilise Apple Music pour trouver des extraits des morceaux de votre collection."
+            "value" : "ZiTiA utilise Apple Music pour écouter des extraits et des morceaux entiers à la radio."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZiTiA usa Apple Music per trovare anteprime dei brani della tua raccolta."
+            "value" : "ZiTiA usa Apple Music per riprodurre anteprime e brani interi alla radio."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O ZiTiA usa o Apple Music para encontrar prévias das músicas da sua coleção."
+            "value" : "O ZiTiA usa o Apple Music para tocar prévias e músicas completas no rádio."
           }
         }
       }

@@ -214,6 +214,9 @@ private struct WeeklyRadioPlayer: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
         .animation(reduced ? nil : .smooth(duration: 0.2), value: radio.current?.id)
+        .onReceive(NotificationCenter.default.publisher(for: .stopForegroundSongPreview)) { _ in
+            if radio.active { radio.stop() }
+        }
         .onDisappear { radio.stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { radio.stop() }

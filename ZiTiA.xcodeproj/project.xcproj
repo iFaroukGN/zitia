@@ -75,7 +75,7 @@
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "AppInfo.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "ZiTiA",
-        "INFOPLIST_KEY_NSAppleMusicUsageDescription": "ZiTiA uses Apple Music to find previews of songs in your collection.",
+        "INFOPLIST_KEY_NSAppleMusicUsageDescription": "ZiTiA uses Apple Music for previews and full songs on the radio dial.",
         "INFOPLIST_KEY_NSMicrophoneUsageDescription": "ZiTiA listens to nearby music to identify the song.",
         "INFOPLIST_KEY_NSSupportsLiveActivities": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
