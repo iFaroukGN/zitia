@@ -24,9 +24,10 @@ extension MasteryRank {
     }
 }
 
-private struct MasterySleeve: View {
-    let mastery: StationMastery
-    let rank: MasteryRank
+private struct RadioSleeve: View {
+    let station: Station?
+    let ink: Color
+    let symbol: String
 
     private var vinyl: some View {
         ZStack {
@@ -40,7 +41,7 @@ private struct MasterySleeve: View {
                     .padding(4 + CGFloat(i) * 2.2)
             }
             Circle().strokeBorder(.white.opacity(0.28), lineWidth: 1)
-            Circle().fill(rank.ink).scaleEffect(0.36)
+            Circle().fill(ink).scaleEffect(0.36)
             Circle().strokeBorder(.black.opacity(0.35), lineWidth: 2).scaleEffect(0.32)
             Circle().fill(.black).frame(width: 8, height: 8)
         }
@@ -50,10 +51,10 @@ private struct MasterySleeve: View {
         ZStack {
             Image(systemName: "seal.fill").resizable().scaledToFit()
                 .foregroundStyle(LinearGradient(colors: [
-                    .white, rank.ink, .white.opacity(0.94), rank.ink, rank.ink
+                    .white, ink, .white.opacity(0.94), ink, ink
                 ], startPoint: .topLeading, endPoint: .bottomTrailing))
             Circle().strokeBorder(.black.opacity(0.7), lineWidth: 1).padding(10)
-            Image(systemName: rank.symbol).resizable().scaledToFit()
+            Image(systemName: symbol).resizable().scaledToFit()
                 .foregroundStyle(.black).padding(21)
         }
         .frame(width: 72, height: 72)
@@ -67,7 +68,14 @@ private struct MasterySleeve: View {
             ZStack {
                 vinyl.frame(width: side * 0.98, height: side * 0.98)
                     .offset(x: side * 0.25)
-                StationCover(station: mastery.station, label: "RADIO")
+                Group {
+                    if let station {
+                        StationCover(station: station, label: "RADIO")
+                    } else {
+                        RecordCover(title: "ZiTiA", subtitle: "", seed: "wrapped")
+                            .overlay { Image(systemName: "waveform").font(.largeTitle.bold()) }
+                    }
+                }
                     .frame(width: side + 6, height: side + 6)
                     .frame(width: side, height: side)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -112,7 +120,7 @@ private struct RadioPoster: View, Transferable {
                 Spacer()
                 Text("STATION MASTERY").font(.caption.bold()).tracking(1.5)
             }
-            MasterySleeve(mastery: mastery, rank: rank)
+            RadioSleeve(station: mastery.station, ink: rank.ink, symbol: rank.symbol)
                 .padding(.vertical, 12)
             HStack(spacing: 10) {
                 Text(mastery.station.name).font(.title3.bold())
@@ -140,76 +148,104 @@ private struct RadioPoster: View, Transferable {
             }
         }
         .padding(24)
-        .background {
-            GeometryReader { bounds in
-                ZStack {
-                    Color(red: 0.055, green: 0.044, blue: 0.085)
-                    if let art = mastery.station.coverAssetName {
-                        Image(art).resizable().scaledToFill()
-                            .frame(width: bounds.size.width, height: bounds.size.height)
-                            .blur(radius: 36, opaque: true)
-                            .opacity(0.78)
-                    }
-                    RadialGradient(colors: [rank.ink.opacity(0.58), .clear], center: .leading,
-                                   startRadius: 0, endRadius: bounds.size.width * 0.85)
-                    LinearGradient(stops: [
-                        .init(color: .black.opacity(0.65), location: 0),
-                        .init(color: .clear, location: 0.36),
-                        .init(color: Color(red: 0.05, green: 0.035, blue: 0.09), location: 0.7),
-                        .init(color: .black, location: 1)
-                    ], startPoint: .top, endPoint: .bottom)
+        .background { sleeveBackdrop(mastery.station, ink: rank.ink) }
+    }
+
+    private func sleeveBackdrop(_ station: Station?, ink: Color) -> some View {
+        GeometryReader { bounds in
+            ZStack {
+                Color(red: 0.055, green: 0.044, blue: 0.085)
+                if let art = station?.coverAssetName {
+                    Image(art).resizable().scaledToFill()
+                        .frame(width: bounds.size.width, height: bounds.size.height)
+                        .blur(radius: 36, opaque: true)
+                        .opacity(0.78)
                 }
-                .clipped()
+                RadialGradient(colors: [ink.opacity(0.58), .clear], center: .leading,
+                               startRadius: 0, endRadius: bounds.size.width * 0.85)
+                LinearGradient(stops: [
+                    .init(color: .black.opacity(0.65), location: 0),
+                    .init(color: .clear, location: 0.36),
+                    .init(color: Color(red: 0.05, green: 0.035, blue: 0.09), location: 0.7),
+                    .init(color: .black, location: 1)
+                ], startPoint: .top, endPoint: .bottom)
             }
+            .clipped()
         }
     }
 
-    private func stat(_ label: LocalizedStringKey, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(.caption.bold()).textCase(.uppercase).tracking(1).foregroundStyle(RadioPrint.blush)
-            Text(value).font(.headline).fixedSize(horizontal: false, vertical: true)
+    private func stat(_ label: Text, _ value: String, icon: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon).foregroundStyle(RadioPrint.amber)
+                .frame(width: 20, height: 20).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                label.font(.caption.bold()).textCase(.uppercase).tracking(1)
+                    .foregroundStyle(.white.opacity(0.7))
+                Text(value).font(.headline).fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func wrapped(_ recap: RadioRecap, _ period: String, _ photo: Data?) -> some View {
-        VStack(alignment: .leading, spacing: 15) {
-            HStack {
-                Text("ZiTiA WRAPPED").font(.headline).fontWidth(.condensed).italic()
-                Spacer()
-                Text(period).font(.subheadline.bold())
-            }
-            HStack(spacing: 14) {
-                Text(recap.personality.uppercased()).font(.system(size: 42, weight: .black))
-                    .fontWidth(.condensed).italic().lineLimit(3).minimumScaleFactor(0.65)
-                    .foregroundStyle(RadioPrint.amber).frame(maxWidth: .infinity, alignment: .leading)
-                if let station = recap.favorite {
-                    StationCover(station: station, label: "RADIO").frame(width: 86, height: 86)
-                        .rotationEffect(.degrees(6))
-                }
-            }
-            ViewThatFits(in: .horizontal) {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Label("\(recap.songs.count) songs", systemImage: "music.note")
+                    Text("ZiTiA WRAPPED").font(.title3.weight(.black)).fontWidth(.condensed).italic()
                     Spacer()
-                    Label("\(recap.streak)-day streak", systemImage: "flame.fill")
+                    Text(period).font(.caption.bold()).tracking(1).textCase(.uppercase)
                 }
-                VStack(alignment: .leading) {
-                    Label("\(recap.songs.count) songs", systemImage: "music.note")
-                    Label("\(recap.streak)-day streak", systemImage: "flame.fill")
+                RadioSleeve(station: recap.favorite, ink: RadioPrint.amber, symbol: "waveform")
+                    .padding(.vertical, 12)
+                if let station = recap.favorite {
+                    Label(station.name, systemImage: "radio").font(.title3.bold())
+                        .accessibilityLabel("Favorite station").accessibilityValue(station.name)
                 }
-            }.font(.subheadline.bold()).padding(.vertical, 12).padding(.horizontal, 14)
-                .foregroundStyle(.black).background(RadioPrint.blush, in: RoundedRectangle(cornerRadius: 10))
-            if let station = recap.favorite { stat("Favorite station", station.name) }
-            if let artist = recap.artist { stat("Most discovered artist", artist) }
-            if let first = recap.songs.first { stat("First discovery", first.title + " · " + first.artist) }
-            if let rare = recap.rare { stat("Rarest discovery", rare.title + " · " + rare.artist) }
-            if let photo, let image = UIImage(data: photo) {
-                Image(uiImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 10))
-                    .accessibilityLabel("Most memorable screenshot")
+                Text(recap.personality.uppercased())
+                    .font(.system(size: 76, weight: .black)).fontWidth(.compressed).italic()
+                    .tracking(-1).lineLimit(1).minimumScaleFactor(0.25)
+                    .foregroundStyle(RadioPrint.amber).padding(.trailing, 5)
+                    .padding(.vertical, 6)
             }
-        }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
-            .background(LinearGradient(colors: [Color(red: 0.52, green: 0.08, blue: 0.27), RadioPrint.midnight, .black],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing))
+            .padding([.horizontal, .top], 24)
+            .background { sleeveBackdrop(recap.favorite, ink: RadioPrint.amber) }
+
+            VStack(alignment: .leading, spacing: 16) {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Label("\(recap.songs.count) songs", systemImage: "music.note")
+                        Spacer()
+                        Label("\(recap.streak)-day streak", systemImage: "flame.fill")
+                    }
+                    VStack(alignment: .leading) {
+                        Label("\(recap.songs.count) songs", systemImage: "music.note")
+                        Label("\(recap.streak)-day streak", systemImage: "flame.fill")
+                    }
+                }
+                .font(.headline.monospacedDigit())
+                .padding(.vertical, 12)
+                .overlay(alignment: .top) { Divider().overlay(.white.opacity(0.35)) }
+                .overlay(alignment: .bottom) { Divider().overlay(.white.opacity(0.35)) }
+                if let artist = recap.artist { stat(Text("Most discovered artist"), artist, icon: "music.mic") }
+                if let first = recap.songs.first {
+                    let sameTrack = recap.rare.map { $0.id == first.catalogueTrackID } ?? false
+                    let label = sameTrack
+                        ? Text("\(Text("First discovery")) · \(Text("Rarest discovery"))")
+                        : Text("First discovery")
+                    stat(label, first.title + " · " + first.artist, icon: sameTrack ? "sparkles" : "record.circle")
+                    if let rare = recap.rare, !sameTrack {
+                        stat(Text("Rarest discovery"), rare.title + " · " + rare.artist, icon: "sparkles")
+                    }
+                }
+                if let photo, let image = UIImage(data: photo) {
+                    Image(uiImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 10))
+                        .accessibilityLabel("Most memorable screenshot")
+                }
+            }
+            .padding([.horizontal, .bottom], 24)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.black)
     }
 
     nonisolated static var transferRepresentation: some TransferRepresentation {
@@ -227,10 +263,14 @@ private struct RadioPoster: View, Transferable {
     var preview: some View {
         VStack(spacing: 16) {
             self.clipShape(RoundedRectangle(cornerRadius: 12))
-            ReviewShareButton(item: self, title: "ZiTiA", filename: "zitia-radio.png", makePNG: pngData) {
-                Label("Share card", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
-            }.buttonStyle(.borderedProminent).foregroundStyle(.black)
+            shareButton
         }.frame(maxWidth: 440)
+    }
+
+    var shareButton: some View {
+        ReviewShareButton(item: self, title: "ZiTiA", filename: "zitia-radio.png", makePNG: pngData) {
+            Label("Share card", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+        }.buttonStyle(.borderedProminent).foregroundStyle(.black)
     }
 }
 
@@ -403,13 +443,13 @@ struct WrappedScreen: View {
                     } else {
                         let previous = calendar.date(byAdding: unit, value: -1, to: start) ?? start
                         let previousCount = history.filter { $0.foundAt >= previous && $0.foundAt < start }.count
-                        RecapHighlights(recap: recap, previous: title(previous), count: previousCount)
-                            .id(interval)
                         summary(recap, period: title(start))
+                        RecapComparison(recap: recap, previous: title(previous), count: previousCount)
+                            .id(interval)
                     }
                 }
-            }.padding(20)
-        }.navigationTitle("ZiTiA Wrapped").modifier(CatalogueBackdrop(tint: RadioPrint.midnight))
+            }.frame(maxWidth: 440).padding(20).frame(maxWidth: .infinity)
+        }.navigationTitle("ZiTiA Wrapped").navigationBarTitleDisplayMode(.inline).modifier(CatalogueBackdrop(tint: RadioPrint.midnight))
             .onChange(of: start) { memoryID = nil }
             .onChange(of: annual) { memoryID = nil }
     }
@@ -423,6 +463,8 @@ struct WrappedScreen: View {
         let memory = photos.first { $0.id == memoryID }
         let url = memory.flatMap { diary.screenshotURL(for: $0) }
         let ready = memory == nil || loadedID == memory?.id
+        let poster = RadioPoster(design: .wrapped(recap, period, ready && memory != nil ? photo : nil))
+        poster.clipShape(RoundedRectangle(cornerRadius: 18))
         if !photos.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Most memorable screenshot").font(.headline)
@@ -462,7 +504,7 @@ struct WrappedScreen: View {
             Text("Add a screenshot to one of these songs in Scrapbook to feature it here.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
-        RadioPoster(design: .wrapped(recap, period, ready && memory != nil ? photo : nil)).preview
+        poster.shareButton
             .disabled(!ready || (memory != nil && photo == nil))
             .task(id: url) {
                 loadedID = nil
@@ -473,17 +515,6 @@ struct WrappedScreen: View {
                 photo = data
                 loadedID = memory?.id
             }
-        DisclosureGroup("How your recap works") {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Each song counts once, on its first recorded discovery date. Streaks use consecutive local days. Your favorite station has the most matching discoveries, not necessarily the most listening time.")
-                Text("Five or more stations make you a Dial Explorer. Otherwise, a three-day streak makes you a Daily Listener, and three or more songs with one station make you a Station Loyalist. Everyone else starts as a Song Scout.")
-                if let rare = recap.rare {
-                    Text("Rarity uses artist credits in the ZiTiA catalogue. \(rare.artist) appears on \(recap.rarityCount) tracks. The earliest discovery breaks ties.")
-                } else {
-                    Text("Station and rarity highlights need matching catalogue songs.")
-                }
-            }.font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
-        }
     }
 }
 
@@ -507,7 +538,7 @@ private struct PhotoChoice: ViewModifier {
     }
 }
 
-private struct RecapHighlights: View {
+private struct RecapComparison: View {
     let recap: RadioRecap
     let previous: String
     let count: Int
@@ -516,30 +547,26 @@ private struct RecapHighlights: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(recap.personality).font(.title.bold()).foregroundStyle(RadioPrint.amber)
-            Text("\(appeared || reduced ? recap.songs.count : 0) songs")
-                .font(.largeTitle.bold()).monospacedDigit()
-                .contentTransition(reduced ? .identity : .numericText())
-            let change = recap.songs.count - count
+            let change = appeared || reduced ? recap.songs.count - count : 0
             HStack(spacing: 8) {
                 Text(verbatim: change.formatted(.number.sign(strategy: .always(includingZero: false))))
                     .font(.subheadline.bold().monospacedDigit())
+                    .contentTransition(reduced ? .identity : .numericText())
                     .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(Color.accentColor.opacity(0.18), in: Capsule())
                 Text("\(count) discoveries · \(previous)").font(.subheadline).foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
-            if let station = recap.favorite {
-                Label(station.name, systemImage: "radio")
-                    .accessibilityLabel("Favorite station").accessibilityValue(station.name)
-                    .opacity(appeared || reduced ? 1 : 0)
-                    .animation(reduced ? nil : .easeIn(duration: 0.22).delay(0.08), value: appeared)
-            }
-            if let artist = recap.artist {
-                Label(artist, systemImage: "music.mic")
-                    .accessibilityLabel("Most discovered artist").accessibilityValue(artist)
-                    .opacity(appeared || reduced ? 1 : 0)
-                    .animation(reduced ? nil : .easeIn(duration: 0.22).delay(0.16), value: appeared)
+            DisclosureGroup("How your recap works") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Each song counts once, on its first recorded discovery date. Streaks use consecutive local days. Your favorite station has the most matching discoveries, not necessarily the most listening time.")
+                    Text("Five or more stations make you a Dial Explorer. Otherwise, a three-day streak makes you a Daily Listener, and three or more songs with one station make you a Station Loyalist. Everyone else starts as a Song Scout.")
+                    if let rare = recap.rare {
+                        Text("Rarity uses artist credits in the ZiTiA catalogue. \(rare.artist) appears on \(recap.rarityCount) tracks. The earliest discovery breaks ties.")
+                    } else {
+                        Text("Station and rarity highlights need matching catalogue songs.")
+                    }
+                }.font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
